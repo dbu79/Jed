@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cassert>
 #include <iostream>
 #include <vector>
@@ -6,19 +7,27 @@
 
 class GapBuffer {
     public:
-        void moveCursorTo(size_t index){
-            moveCursor(index - gap_start);
+        GapBuffer(size_t capacity = 8) : buffer(capacity = 0 ? 1 : capacity), gap_start(0), gap_end(buffer.size()) {}
+
+        void moveCursorTo(size_t pos){
+            if (pos < gap_start){
+                size_t distance = pos - gap_start;
+                std::copy_backward(buffer.begin() + pos, buffer.begin() + gap_start, buffer.begin());
+                gap_start -= distance;
+                gap_end -= distance;
+            } else if (pos > gap_start){
+                size_t distance = gap_start - pos;
+                std::copy_backward(buffer.begin() + gap_end, buffer.begin() + gap_end + distance, buffer.begin() + gap_start);
+                gap_start += distance;
+                gap_end += distance;
+            }
         }
 
         void insertChar(const char& c){
             if (gap_start == gap_end){
-                buffer.resize(16);
-                for (int i = 0; i < 16; i++){
-                    auto temp = buffer[gap_start + i];
-                    buffer[gap_start + i] = buffer[gap_start + i + 16];
-                    buffer[gap_start + + 16 + i] = temp; 
-                }
-                gap_end += 16;
+                buffer.resize(buffer.size() + 8);
+                gap_start++;
+                gap_end += 8;
             }
 
             buffer[gap_start] = c;
@@ -26,22 +35,35 @@ class GapBuffer {
         };
         
         void insertString(std::string s){
-            for (auto i = 0; i < s.length(); i++){
+            for (std::string::size_type i = 0; i < s.length(); i++){
                 insertChar(s.at(i));
             }
         }
+        
+        void printItems(){
+            for (size_t i = 0; i < buffer.size(); i++){
+                std::cout << ">" << buffer[i];
+            }
+            std::cout << "\n";
+        }
 
-        const auto Size(){
+        size_t Size() const {
+            // Size of text
             return buffer.size() - (gap_end - gap_start);
         }
 
-        const auto Capacity(){
-            return buffer.capacity();
+        size_t Capacity() const {
+            // Total slots in array (text and gap)
+            return buffer.size();
+        }
+
+        size_t Cursor() const {
+            return gap_start;
         }
     private:
-        std::vector<char> buffer = std::vector<char>(16);
-        size_t gap_start = 0;
-        size_t gap_end = gap_start + 8;
+        std::vector<char> buffer;
+        size_t gap_start;
+        size_t gap_end;
 
         void stepCursorForward(){
             if (gap_end < buffer.size()){
@@ -60,26 +82,14 @@ class GapBuffer {
                 gap_end--;
             }
         }
-        void moveCursor(int distance){
-            if (distance > 0){
-                for (int i = 0; i < distance; i++){
-                    stepCursorForward();
-                }
-            } else {
-                int val = -distance;
-                for (int i = 0; i < val; i++){
-                    stepCursorBack();
-                }
-            }
-        };
 };
 
 int main(){
     GapBuffer b;
-    b.insertChar('c');
-    for (const auto& item : b.buffer){
-        std::cout << item;
-    }
+    b.insertString("abcdefghi");
+    b.printItems();
+    std::cout << b.Size() << "\n";
+    std::cout << b.Capacity();
     return 0;
 }
 
