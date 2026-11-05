@@ -7,16 +7,18 @@
 
 class GapBuffer {
     public:
-        GapBuffer(size_t capacity = 8) : buffer(capacity = 0 ? 1 : capacity), gap_start(0), gap_end(buffer.size()) {}
+        GapBuffer(size_t capacity = 8) : buffer(capacity == 0 ? 1 : capacity), gap_start(0), gap_end(buffer.size()) {}
 
         void moveCursorTo(size_t pos){
             if (pos < gap_start){
-                size_t distance = pos - gap_start;
+                // Move forward
+                size_t distance = gap_start - pos;
                 std::copy_backward(buffer.begin() + pos, buffer.begin() + gap_start, buffer.begin());
                 gap_start -= distance;
                 gap_end -= distance;
             } else if (pos > gap_start){
-                size_t distance = gap_start - pos;
+                // Move backward
+                size_t distance = pos - gap_start;
                 std::copy_backward(buffer.begin() + gap_end, buffer.begin() + gap_end + distance, buffer.begin() + gap_start);
                 gap_start += distance;
                 gap_end += distance;
@@ -24,14 +26,15 @@ class GapBuffer {
         }
 
         void insertChar(const char& c){
+            buffer[gap_start] = c;
+            gap_start++;
+
             if (gap_start == gap_end){
                 buffer.resize(buffer.size() + 8);
                 gap_start++;
                 gap_end += 8;
             }
 
-            buffer[gap_start] = c;
-            gap_start++;
         };
         
         void insertString(std::string s){
@@ -60,6 +63,12 @@ class GapBuffer {
         size_t Cursor() const {
             return gap_start;
         }
+
+        void debugPrint() const {
+            for (size_t i = 0; i < buffer.size(); ++i)
+                std::cout << ((i >= gap_start && i < gap_end) ? '_' : buffer[i]);
+            std::cout << "\n";
+        }
     private:
         std::vector<char> buffer;
         size_t gap_start;
@@ -86,8 +95,10 @@ class GapBuffer {
 
 int main(){
     GapBuffer b;
-    b.insertString("abcdefghi");
-    b.printItems();
+    b.insertString("abcdefgh");
+    b.debugPrint();
+    b.moveCursorTo(1);
+    b.debugPrint();
     std::cout << b.Size() << "\n";
     std::cout << b.Capacity();
     return 0;
