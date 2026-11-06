@@ -38,35 +38,38 @@ void move_gap_forward(GapBuffer* gb){
     if (gb->buffer_size != gb->gap_end){
         // gap is not at end of buffer: 1 _ _ _ 2 3
         gb->buffer[gb->gap_start] = gb->buffer[gb->gap_end];
-        gb->buffer[gb->gap_end] = gb->buffer[gb->gap_start++];
+        gb->buffer[gb->gap_end] = gb->buffer[gb->gap_end+1];
         gb->gap_start++;
         gb->gap_end++;
     }
 }
 
 void move_gap_backward(GapBuffer* gb){
-    if (gb->gap_start != 0){
+    if (gb->gap_start > 0){
         // 1 _ _ _ 2 3
-        gb->buffer[gb->gap_end--] = gb->buffer[gb->gap_start--];
-        gb->buffer[gb->gap_start--] = gb->buffer[gb->gap_start];
+        gb->buffer[gb->gap_end-1] = gb->buffer[gb->gap_start-1];
+        gb->buffer[gb->gap_start - 1] = gb->buffer[gb->gap_start];
         gb->gap_start--;
         gb->gap_end--;
     }
 }
 
 void insert_char(GapBuffer* gb, char c, size_t location){
-    if (location == gb->gap_start){
+    if (location >= gb->gap_start){
         gb->buffer[gb->gap_start] = c;
         gb->gap_start++;
     } else if (location < gb->gap_start){
         size_t difference = gb->gap_start - location;
-        for (size_t i = difference; i--; ){
+        for (size_t i = 0; i < difference; i++){
             move_gap_backward(gb);
         }
-    }  
+        gb->buffer[gb->gap_start] = c;
+        gb->gap_start++;
+    }
 }
 
 int main(){
+    GapBuffer* gb = create_gap_buffer(12);
     return 0;
 }
 
