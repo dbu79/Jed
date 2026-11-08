@@ -1,6 +1,5 @@
 #include "stdio.h"
 #include "stdlib.h"
-#include "ctype.h"
 #include "string.h"
 
 typedef struct {
@@ -100,21 +99,38 @@ int delete_char(GapBuffer* gb, size_t location){
      return 1;
 }
 
+char get_char(GapBuffer* gb, size_t location){
+    if (location < gb->gap_start){
+        return gb->buffer[location];
+    } else {
+        return gb->buffer[location + (gb->gap_start - gb->gap_end)];
+    }
+}
+
+int load_file(GapBuffer* gb, char* filename){
+    FILE* file = fopen(filename, "r");
+    if (file == NULL){
+        perror("Error opening file.");
+        return 0;
+        } 
+    
+    int ch = 0;
+    int i = 0;
+    while ((ch = fgetc(file)) != EOF){
+        insert_char(gb, ch, i);
+        i++;
+    }
+
+    fclose(file);
+    return 1;
+}
+
 int main(){
     GapBuffer* gb = create_buffer(12);
-    insert_char(gb, 'a', 0);
-    printf("Gap start: %zu, Gap end: %zu\n", gb->gap_start, gb->gap_end);
-    replace_char(gb, 'b', 0);
-    replace_char(gb, 'c', 0);
-    for (size_t i = 0; i < gb->capacity; i++){
-        if (isalpha(gb->buffer[i])){
-            printf("%c", gb->buffer[i]);
-        } else {
-            printf("%c", '_');
-        }
+    load_file(gb, "test.txt");
+    for (int i = 0; i < gb->capacity; i++){
+        printf("%c", gb->buffer[i]);
     }
-    printf("\n");
-    printf("Gap start: %zu, Gap end: %zu\n", gb->gap_start, gb->gap_end);
     return 0;
 }
 
