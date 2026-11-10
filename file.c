@@ -3,7 +3,7 @@
 #include "string.h"
 #include "assert.h"
 
-#include "gapbuffer.h"
+#include "file.h"
 
 int load_file(GapBuffer* gb, const char* filename){
     assert(gb->text_size == 0 && "You can only load files into an empty buffer.");
@@ -17,7 +17,10 @@ int load_file(GapBuffer* gb, const char* filename){
     int ch = 0;
     int i = 0;
     while ((ch = fgetc(file)) != EOF){
-        insert_char(gb, ch, i);
+        if(!insert_char(gb, ch, i)){
+            perror("Error loading file.");
+            return 0;
+        }
         i++;
     }
 
@@ -31,12 +34,11 @@ int save_to_file(GapBuffer* gb, const char* filename){
         perror("Error opening file.");
         return 0;
     }
-
-    for (size_t i = 0; i < gb->gap_start; i++){
-        fputc(gb->buffer[i], file);
-    }
-    for (size_t i = gb->gap_end; i < gb->capacity; i++){
-        fputc(gb->buffer[i], file);
+    size_t tail = gb->capacity - gb->gap_end;
+    if (fwrite(gb->buffer, sizeof(char), gb->gap_start, file) != gb->gap_start || 
+        fwrite(gb->buffer + gb->gap_end, sizeof(char), tail, file) != tail){
+        fclose(file);
+        return 0;
     }
 
     fclose(file);

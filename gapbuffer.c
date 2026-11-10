@@ -1,14 +1,17 @@
 #include "stdio.h"
 #include "stdlib.h"
 #include "string.h"
+#include "assert.h"
 
-typedef struct {
-    char* buffer; 
-    size_t gap_start;
-    size_t gap_end;
-    size_t text_size; // Text size
-    size_t capacity;    // Total allocated capacity
-} GapBuffer;
+#include "gapbuffer.h"
+
+// typedef struct {
+//     char* buffer;
+//     size_t gap_start;
+//     size_t gap_end;
+//     size_t text_size;
+//     size_t capacity;
+// } GapBuffer;
 
 GapBuffer* create_buffer(size_t initial_capacity){
     if (initial_capacity == 0) initial_capacity = 12;
@@ -39,7 +42,7 @@ void free_buffer(GapBuffer* gb){
 int expand(GapBuffer* gb){
     size_t growth = gb->capacity; // Doubling
     
-    char* temp = realloc(gb->buffer, gb->capacity + growth);
+    char* temp = realloc(gb->buffer, (gb->capacity + growth) * sizeof(char));
     if (!temp) return 0;
     gb->buffer = temp;
 
@@ -51,6 +54,7 @@ int expand(GapBuffer* gb){
 } 
 
 void move_gap_to(GapBuffer* gb, size_t location){
+    if (location > gb->text_size) return;
     if (location < gb->gap_start){
         size_t n = gb->gap_start - location;
         memmove(gb->buffer + gb->gap_end - n, gb->buffer + location, n);
@@ -67,7 +71,7 @@ void move_gap_to(GapBuffer* gb, size_t location){
 int insert_char(GapBuffer* gb, char c, size_t location){
     if (location > gb->text_size) return 0;
     if (gb->gap_start == gb->gap_end){
-        expand(gb);
+        if(!expand(gb)) return 0;
     }
 
     move_gap_to(gb, location);
@@ -100,38 +104,29 @@ int delete_char(GapBuffer* gb, size_t location){
 }
 
 char get_char(GapBuffer* gb, size_t location){
+    if (location >= gb->text_size) return EOF;
     if (location < gb->gap_start){
         return gb->buffer[location];
     } else {
-        return gb->buffer[location + (gb->gap_start - gb->gap_end)];
+        return gb->buffer[location + (gb->gap_end - gb->gap_start)];
     }
 }
 
-int load_file(GapBuffer* gb, char* filename){
-    FILE* file = fopen(filename, "r");
-    if (file == NULL){
-        perror("Error opening file.");
-        return 0;
-        } 
-    
-    int ch = 0;
-    int i = 0;
-    while ((ch = fgetc(file)) != EOF){
-        insert_char(gb, ch, i);
-        i++;
-    }
-
-    fclose(file);
-    return 1;
-}
 
 int main(){
     GapBuffer* gb = create_buffer(12);
-    load_file(gb, "test.txt");
-    for (int i = 0; i < gb->capacity; i++){
-        printf("%c", gb->buffer[i]);
+    insert_char(gb, 'A', 0);
+    insert_char(gb, 'B', 0);
+    insert_char(gb, 'A', 1);
+    for (size_t i = 0; i < gb->capacity; i++){
+        if (i >= gb->gap_start && i < gb->gap_end){
+            printf("%c", '_');
+        } else {
+            printf("%c", gb->buffer[i]);
+        }
     }
+    printf("\n");
+    printf("%zu", gb->gap_start);
     return 0;
 }
-
 
