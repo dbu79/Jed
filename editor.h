@@ -2,17 +2,24 @@
 #define EDITOR_H
 
 #include "stdlib.h"
-#include "gapbuffer.c"
+#include "gapbuffer.h"
 
 typedef struct {
-    size_t col;
-    size_t row;
-} Cursor;
+    GapBuffer* gb;
+    size_t cursor; 
+    size_t desired_col;
+} Editor; 
 
-void move_left();
-void move_right();
-void move_up();
-void move_down();
+size_t line_start(GapBuffer* gb, size_t location);
+size_t line_end(GapBuffer* gb, size_t location);
+size_t count_lines(GapBuffer* gb);
+size_t get_cursor_line(Editor* ed);
+size_t get_cursor_column(Editor* ed);
 
-#endif // !EDITOR
+void move_left(Editor* ed);
+void move_right(Editor* ed);
+void move_up(Editor* ed);
+void move_down(Editor* ed);
+
+#endif // EDITOR_H
 

@@ -1,5 +1,8 @@
 #include "editor.h"
 #include "gapbuffer.h"
+#include <stddef.h>
+
+#define MIN(a, b) (((a) < (b)) ? (a) : (b))
 
 size_t line_start(GapBuffer* gb, size_t location){
     while (location > 0 && get_char(gb, location - 1) != '\n') location--;
@@ -20,8 +23,50 @@ size_t count_lines(GapBuffer* gb){
     return count;
 }
 
+size_t get_cursor_line(Editor* ed){
+    size_t line = 0;
+    for (size_t i = 0; i < ed->cursor; i++){
+        if (get_char(ed->gb, i) == '\n') line++;
+    }
+    return line;
+};
 
-void move_left(Editor* ed);
-void move_right(Editor* ed);
-void move_up(Editor* ed);
-void move_down(Editor* ed);
+size_t get_cursor_column(Editor* ed){
+
+    size_t col = ed->cursor - line_start(ed->gb, ed->cursor);
+    return col;
+};
+
+void move_left(Editor* ed){
+    if (ed->cursor > 0) {
+        ed->cursor--;   
+    }
+};
+
+void move_right(Editor* ed){
+    if (ed->cursor < ed->gb->text_size){
+        ed->cursor++;
+    }
+};
+
+void move_up(Editor* ed){
+    size_t curr_line_start = line_start(ed->gb, ed->cursor);
+    if (curr_line_start == 0) return;
+
+    size_t prev_line_start = line_start(ed->gb, curr_line_start);
+    size_t prev_line_end = curr_line_start - 1;
+    size_t new_cursor = prev_line_start + get_cursor_column(ed);
+
+    ed->cursor = MIN(new_cursor, prev_line_end);
+};
+
+void move_down(Editor* ed){
+    size_t curr_line_end = line_end(ed->gb, ed->cursor);
+    if (curr_line_end == ed->gb->text_size) return;
+    
+    size_t next_line_start = curr_line_end + 1;
+    size_t next_line_end = line_end(ed->gb, next_line_start);
+    size_t new_cursor = next_line_start + get_cursor_column(ed);
+
+    ed->cursor = MIN(new_cursor, next_line_end);
+};
