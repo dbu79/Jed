@@ -16,6 +16,10 @@ size_t count_lines(GapBuffer* gb);
 size_t get_cursor_line(Editor* ed);
 size_t get_cursor_column(Editor* ed);
 
+void insert_char_editor(Editor* ed, char c);
+void backspace(Editor* ed);
+void delete_(Editor* ed);
+
 // General Movements
 void move_left(Editor* ed);
 void move_right(Editor* ed);
