@@ -1,10 +1,41 @@
 #include <ncurses.h>
 #include <stdio.h>
 #include "terminal.h"
+#include "editor.h"
 
 void render_buffer(GapBuffer* gb){
-    for (size_t i = 0; i < gb->text_size; i++){
-        char c = get_char(gb, i);
-        addch(c);
+    erase();
+    size_t cursor = gb->gap_start;
+    int cy = 0, cx = 0;
+
+    for (size_t i = 0; i <= gb->text_size; i++){
+        if (i == cursor) getyx(stdscr, cy, cx);
+        if (i == gb->text_size) break;
+        addch(get_char(gb, i));
+    }
+    move(cy, cx);
+}
+
+void handle_key(Editor* ed, Mode mode, int ch){
+    if (mode == INSERT){
+        if (ch == 27) mode = NORMAL;
+        else if (ch == KEY_BACKSPACE) backspace(ed);
+        else if (ch == 127) delete_(ed);
+        else if (ch == KEY_ENTER || ch == '\n') insert_char_editor(ed, '\n');
+        else if (ch == '\t') insert_char_editor(ed, '\t');
+        else if (ch == KEY_UP) move_up(ed);
+        else if (ch == KEY_DOWN) move_down(ed);
+        else if (ch == KEY_LEFT) move_left(ed);
+        else if (ch == KEY_RIGHT) move_right(ed);
+        else if (ch >= 32 && ch < 127) insert_char_editor(ed, (char)ch);
+    } else {
+        switch (ch){
+            case 'w': move_up(ed); break;
+            case 's': move_down(ed); break;
+            case 'a': move_left(ed); break;
+            case 'd': move_right(ed); break;
+            case 'D': move_to_line_end(ed); break;
+            case 'A': move_to_line_start(ed); break;
+        }
     }
 }
