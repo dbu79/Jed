@@ -113,20 +113,20 @@ char get_char(GapBuffer* gb, size_t location){
 }
 
 
-int main(){
-    GapBuffer* gb = create_buffer(12);
-    insert_char(gb, 'A', 0);
-    insert_char(gb, 'B', 0);
-    insert_char(gb, 'A', 1);
-    for (size_t i = 0; i < gb->capacity; i++){
-        if (i >= gb->gap_start && i < gb->gap_end){
-            printf("%c", '_');
-        } else {
-            printf("%c", gb->buffer[i]);
-        }
-    }
-    printf("\n");
-    printf("%zu", gb->gap_start);
-    return 0;
-}
+// int main(){
+//     GapBuffer* gb = create_buffer(12);
+//     insert_char(gb, 'A', 0);
+//     insert_char(gb, 'B', 0);
+//     insert_char(gb, 'A', 1);
+//     for (size_t i = 0; i < gb->capacity; i++){
+//         if (i >= gb->gap_start && i < gb->gap_end){
+//             printf("%c", '_');
+//         } else {
+//             printf("%c", gb->buffer[i]);
+//         }
+//     }
+//     printf("\n");
+//     printf("%zu", gb->gap_start);
+//     return 0;
+// }
 
