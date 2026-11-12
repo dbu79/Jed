@@ -29,25 +29,25 @@ size_t get_cursor_line(Editor* ed){
         if (get_char(ed->gb, i) == '\n') line++;
     }
     return line;
-};
+}
 
 size_t get_cursor_column(Editor* ed){
 
     size_t col = ed->cursor - line_start(ed->gb, ed->cursor);
     return col;
-};
+}
 
 void move_left(Editor* ed){
     if (ed->cursor > 0) {
         ed->cursor--;   
     }
-};
+}
 
 void move_right(Editor* ed){
     if (ed->cursor < ed->gb->text_size){
         ed->cursor++;
     }
-};
+}
 
 void move_up(Editor* ed){
     size_t curr_line_start = line_start(ed->gb, ed->cursor);
@@ -58,7 +58,7 @@ void move_up(Editor* ed){
     size_t new_cursor = prev_line_start + get_cursor_column(ed);
 
     ed->cursor = MIN(new_cursor, prev_line_end);
-};
+}
 
 void move_down(Editor* ed){
     size_t curr_line_end = line_end(ed->gb, ed->cursor);
@@ -69,4 +69,13 @@ void move_down(Editor* ed){
     size_t new_cursor = next_line_start + get_cursor_column(ed);
 
     ed->cursor = MIN(new_cursor, next_line_end);
-};
+}
+
+void move_to_line_start(Editor* ed){
+    ed->cursor = line_start(ed->gb, ed->cursor);
+}
+
+void move_to_line_end(Editor* ed){
+    ed->cursor = line_end(ed->gb, ed->cursor);
+}
+
