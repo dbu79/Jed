@@ -53,7 +53,7 @@ void move_up(Editor* ed){
     size_t curr_line_start = line_start(ed->gb, ed->cursor);
     if (curr_line_start == 0) return;
 
-    size_t prev_line_start = line_start(ed->gb, curr_line_start);
+    size_t prev_line_start = line_start(ed->gb, curr_line_start - 1);
     size_t prev_line_end = curr_line_start - 1;
     size_t new_cursor = prev_line_start + get_cursor_column(ed);
 
