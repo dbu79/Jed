@@ -3,17 +3,33 @@
 #include "terminal.h"
 #include "editor.h"
 
-void render_buffer(GapBuffer* gb){
+void render_buffer(Editor* ed){
     erase();
-    size_t cursor = gb->gap_start;
+    move(0, 0);
     int cy = 0, cx = 0;
 
-    for (size_t i = 0; i <= gb->text_size; i++){
-        if (i == cursor) getyx(stdscr, cy, cx);
-        if (i == gb->text_size) break;
-        addch(get_char(gb, i));
+    for (size_t i = 0; i <= ed->gb->text_size; i++){
+        if (i == ed->cursor) getyx(stdscr, cy, cx);
+        if (i == ed->gb->text_size) break;
+        addch(get_char(ed->gb, i));
     }
     move(cy, cx);
+    refresh();
+}
+
+void get_screen_position(GapBuffer* gb, size_t cursor, int* y, int* x){
+    *y = 0;
+    *x = 0;
+
+    for (size_t i = 0; i < cursor; i++){
+        char c = get_char(gb, i);
+        if (c == '\n'){
+            (*y)++;
+            *x = 0;
+        } else {
+            (*x)++;
+        }
+    }
 }
 
 void handle_key(Editor* ed, Mode mode, int ch){
