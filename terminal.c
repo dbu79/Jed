@@ -2,8 +2,9 @@
 #include <stdio.h>
 #include "terminal.h"
 #include "editor.h"
+#include <string.h>
 
-void render_buffer(Editor* ed){
+void render_buffer(Editor* ed, Mode mode){
     erase();
     move(0, 0);
     int cy = 0, cx = 0;
@@ -13,16 +14,28 @@ void render_buffer(Editor* ed){
         if (i == ed->gb->text_size) break;
         addch(get_char(ed->gb, i));
     }
+    // int rows, cols;
+    // getmaxyx(stdscr, rows, cols);
+    // mvprintw(rows - 1, 0, "%s", mode == INSERT ? "INSERT" : "NORMAL");
     move(cy, cx);
     refresh();
 }
 
-void get_screen_position(GapBuffer* gb, size_t cursor, int* y, int* x){
+void render_status_bar(Editor* ed, Mode mode, char* filename){
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);
+    mvprintw(rows - 1, 0, "%s", mode == INSERT ? "INSERT" : "NORMAL");
+    size_t len = strlen(filename);
+    mvprintw(rows - 1, cols - len - 1, "%s", filename);
+    refresh();
+}
+
+void get_screen_position(Editor* ed, int* y, int* x){
     *y = 0;
     *x = 0;
 
-    for (size_t i = 0; i < cursor; i++){
-        char c = get_char(gb, i);
+    for (size_t i = 0; i < ed->cursor; i++){
+        char c = get_char(ed->gb, i);
         if (c == '\n'){
             (*y)++;
             *x = 0;
@@ -32,9 +45,9 @@ void get_screen_position(GapBuffer* gb, size_t cursor, int* y, int* x){
     }
 }
 
-void handle_key(Editor* ed, Mode mode, int ch){
-    if (mode == INSERT){
-        if (ch == 27) mode = NORMAL;
+void handle_key(Editor* ed, Mode* mode, int ch){
+    if (*mode == INSERT){
+        if (ch == 27) *mode = NORMAL;
         else if (ch == KEY_BACKSPACE) backspace(ed);
         else if (ch == 127) delete_(ed);
         else if (ch == KEY_ENTER || ch == '\n') insert_char_editor(ed, '\n');
@@ -46,6 +59,7 @@ void handle_key(Editor* ed, Mode mode, int ch){
         else if (ch >= 32 && ch < 127) insert_char_editor(ed, (char)ch);
     } else {
         switch (ch){
+            case 'i': *mode = INSERT; break;
             case 'w': move_up(ed); break;
             case 's': move_down(ed); break;
             case 'a': move_left(ed); break;
