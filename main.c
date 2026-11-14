@@ -1,9 +1,8 @@
-#include <unistd.h>
 #include <ncurses.h>
-// #include "stdlib.h"
 #include "file.h"
-// #include "editor.h"
+#include "editor.h"
 #include "terminal.h"
+#include "gapbuffer.h"
 
 int main(int argc, char** argv){
     if (argc < 2){
@@ -13,25 +12,36 @@ int main(int argc, char** argv){
 
     GapBuffer* gb = create_buffer(128);
 
+
     if (!load_file(gb, argv[1])){
         free_buffer(gb);
         return 1;
     }
-    int ch;
 
-    initscr();
-    raw();
-    keypad(stdscr, TRUE);
-    noecho();
-
-    render_buffer(gb);
-    int row, col;
-    getmaxyx(stdscr, row, col);
-
-    for (;;){
-        ch = getch();
-        addch(ch);
+    Editor* ed =  calloc(1, sizeof(Editor));
+    ed->gb = gb;
+    ed->cursor = ed->gb->text_size;
+    if (ed->cursor > 0 && get_char(ed->gb, ed->cursor - 1) == '\n'){
+        ed->cursor--;
     }
+    Mode mode = NORMAL;
+
+    initscr(); raw(); noecho(); keypad(stdscr, TRUE); set_escdelay(25);
+    
+    while(1){
+        erase();
+
+        render_status_bar(ed, mode, argv[1]); 
+        render_buffer(ed, mode);
+        int ch = getch();
+        if (mode == NORMAL && ch == 'q') break;
+        handle_key(ed, &mode, ch);
+
+        refresh();
+    }
+    
+    free_buffer(ed->gb);
+    free(ed);
     endwin();
     return 0;
 }
