@@ -24,10 +24,15 @@ void render_buffer(Editor* ed, Mode mode){
 void render_status_bar(Editor* ed, Mode mode, char* filename){
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
+    
+    int cy, cx;
+    getyx(stdscr, cy, cx);
+
     mvprintw(rows - 1, 0, "%s", mode == INSERT ? "INSERT" : "NORMAL");
-    size_t len = strlen(filename);
+    int len = strlen(filename);
     mvprintw(rows - 1, cols - len - 1, "%s", filename);
-    refresh();
+
+    move(cy, cx);
 }
 
 void get_screen_position(Editor* ed, int* y, int* x){
