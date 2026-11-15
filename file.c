@@ -19,6 +19,7 @@ int load_file(GapBuffer* gb, const char* filename){
     while ((ch = fgetc(file)) != EOF){
         if(!insert_char(gb, ch, i)){
             perror("Error loading file.");
+            fclose(file);
             return 0;
         }
         i++;
