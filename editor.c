@@ -38,7 +38,7 @@ size_t get_cursor_column(Editor* ed){
 }
 
 void insert_char_editor(Editor* ed, char c){
-    insert_char(ed->gb, c, ed->gb->gap_start);
+    insert_char(ed->gb, c, ed->cursor);
     ed->cursor++;
 }
 
@@ -50,7 +50,7 @@ void backspace(Editor* ed){
 
 void delete_(Editor* ed){
     if (ed->cursor >= ed->gb->text_size) return;
-    delete_char(ed->gb, ed->gb->gap_start);
+    delete_char(ed->gb, ed->cursor);
 
 }
 
