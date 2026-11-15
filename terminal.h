@@ -9,4 +9,5 @@ void render_buffer(Editor* ed, Mode mode);
 void render_status_bar(Editor* ed, Mode mode, char* filename);
 void get_screen_position(Editor* ed, int* y, int* x);
 void handle_key(Editor* ed, Mode* mode, int ch);
+void set_cursor_shape(Mode mode);
 #endif // !TERMINAL_H

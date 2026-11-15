@@ -27,16 +27,17 @@ int main(int argc, char** argv){
     Mode mode = NORMAL;
 
     initscr(); raw(); noecho(); keypad(stdscr, TRUE); set_escdelay(25);
-    
+    set_cursor_shape(mode);
+
     while(1){
         erase();
-
         render_status_bar(ed, mode, argv[1]); 
         render_buffer(ed, mode);
         int ch = getch();
         if (mode == NORMAL && ch == 'q') break;
+        Mode prev = mode;
         handle_key(ed, &mode, ch);
-
+        if (mode != prev) set_cursor_shape(mode);
         refresh();
     }
     

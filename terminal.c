@@ -5,7 +5,6 @@
 #include <string.h>
 
 void render_buffer(Editor* ed, Mode mode){
-    erase();
     move(0, 0);
     int cy = 0, cx = 0;
 
@@ -14,11 +13,7 @@ void render_buffer(Editor* ed, Mode mode){
         if (i == ed->gb->text_size) break;
         addch(get_char(ed->gb, i));
     }
-    // int rows, cols;
-    // getmaxyx(stdscr, rows, cols);
-    // mvprintw(rows - 1, 0, "%s", mode == INSERT ? "INSERT" : "NORMAL");
     move(cy, cx);
-    refresh();
 }
 
 void render_status_bar(Editor* ed, Mode mode, char* filename){
@@ -29,10 +24,12 @@ void render_status_bar(Editor* ed, Mode mode, char* filename){
     getyx(stdscr, cy, cx);
 
     mvprintw(rows - 1, 0, "%s", mode == INSERT ? "INSERT" : "NORMAL");
+
+    get_screen_position(ed, &cy, &cx);
+    mvprintw(rows - 1, 8, "[ %d : %d ]", cx, cy);
+
     int len = strlen(filename);
     mvprintw(rows - 1, cols - len - 1, "%s", filename);
-
-    move(cy, cx);
 }
 
 void get_screen_position(Editor* ed, int* y, int* x){
@@ -73,4 +70,9 @@ void handle_key(Editor* ed, Mode* mode, int ch){
             case 'A': move_to_line_start(ed); break;
         }
     }
+}
+
+void set_cursor_shape(Mode mode){
+    printf("\033[%d q", mode == INSERT ? 6 : 2);
+    fflush(stdout);
 }
