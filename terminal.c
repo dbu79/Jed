@@ -74,6 +74,8 @@ void handle_key(Editor* ed, Mode* mode, int ch){
             case 'k': move_right(ed); break;
             case 'K': move_to_line_end(ed); break;
             case 'D': move_to_line_start(ed); break;
+            case 'J': move_to_file_start(ed); break;
+            case 'F': move_to_file_end(ed); break;
             case 'l': move_to_start_next_word(ed); break;
             case 'L': move_to_end_curr_word(ed); break;
             case 's': move_to_start_curr_word(ed); break;

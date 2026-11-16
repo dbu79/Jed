@@ -109,6 +109,16 @@ void move_to_line_end(Editor* ed){
     ed->cursor = line_end(ed->gb, ed->cursor);
 }
 
+// F
+void move_to_file_start(Editor* ed){
+    ed->cursor = 0;
+}
+
+// J
+void move_to_file_end(Editor* ed){
+    ed->cursor = ed->gb->text_size;
+}
+
 // l
 void move_to_start_next_word(Editor* ed){
     size_t len = ed->gb->text_size;
