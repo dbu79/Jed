@@ -10,6 +10,9 @@ typedef struct {
     size_t desired_col;
 } Editor; 
 
+typedef enum { WHITESPACE, LETTER, OTHER } CharType;
+CharType classify(char c);
+
 size_t line_start(GapBuffer* gb, size_t location);
 size_t line_end(GapBuffer* gb, size_t location);
 size_t count_lines(GapBuffer* gb);
@@ -27,7 +30,8 @@ void move_up(Editor* ed);
 void move_down(Editor* ed);
 void move_to_line_start(Editor* ed);
 void move_to_line_end(Editor* ed);
-
+void move_to_next_word(Editor* ed);
+void move_to_prev_word(Editor* ed);
 
 #endif // EDITOR_H
 

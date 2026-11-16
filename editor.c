@@ -1,8 +1,16 @@
 #include "editor.h"
 #include "gapbuffer.h"
 #include <stddef.h>
+#include <stdbool.h>
+#include <ctype.h>
 
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
+
+CharType classify(char c){
+    if (isspace((unsigned char)c)) return WHITESPACE;
+    if (isalnum((unsigned char)c) || c == '_') return LETTER;
+    return OTHER;
+};
 
 size_t line_start(GapBuffer* gb, size_t location){
     while (location > 0 && get_char(gb, location - 1) != '\n') location--;
@@ -94,5 +102,33 @@ void move_to_line_start(Editor* ed){
 
 void move_to_line_end(Editor* ed){
     ed->cursor = line_end(ed->gb, ed->cursor);
+}
+
+void move_to_next_word(Editor* ed){
+    size_t len = ed->gb->text_size;
+    size_t i = ed->cursor;
+    if (i >= len) return;
+    
+    CharType start = classify(get_char(ed->gb, i));
+    if (start != WHITESPACE){
+        while (i < len && classify(get_char(ed->gb, i)) == start) i++;
+    }
+
+    while (i < len && classify(get_char(ed->gb, i)) == WHITESPACE) i++;
+
+    ed->cursor = i;
+}
+
+void move_to_prev_word(Editor* ed) {
+    size_t i = ed->cursor;
+    if (i == 0) return;
+
+    i--;
+    while (i > 0 && classify(get_char(ed->gb, i)) == WHITESPACE) i--;
+
+    CharType type = classify(get_char(ed->gb, i));
+    while (i > 0 && classify(get_char(ed->gb, i - 1)) == type) i--;
+
+    ed->cursor = i;
 }
 

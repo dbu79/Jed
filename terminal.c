@@ -20,11 +20,10 @@ void render_status_bar(Editor* ed, Mode mode, char* filename){
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
     
-    int cy, cx;
-    getyx(stdscr, cy, cx);
-
     mvprintw(rows - 1, 0, "%s", mode == INSERT ? "INSERT" : "NORMAL");
 
+    int cy, cx;
+    getyx(stdscr, cy, cx);
     get_screen_position(ed, &cy, &cx);
     mvprintw(rows - 1, 8, "[ %d : %d ]", cx, cy);
 
@@ -68,6 +67,8 @@ void handle_key(Editor* ed, Mode* mode, int ch){
             case 'd': move_right(ed); break;
             case 'D': move_to_line_end(ed); break;
             case 'A': move_to_line_start(ed); break;
+            case 'e': move_to_next_word(ed); break;
+            case 'q': move_to_prev_word(ed); break;
         }
     }
 }
