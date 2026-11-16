@@ -21,9 +21,7 @@ int main(int argc, char** argv){
     Editor* ed =  calloc(1, sizeof(Editor));
     ed->gb = gb;
     ed->cursor = ed->gb->text_size;
-    if (ed->cursor > 0 && get_char(ed->gb, ed->cursor - 1) == '\n'){
-        ed->cursor--;
-    }
+    ed->cursor = 0;
     Mode mode = NORMAL;
 
     initscr(); raw(); noecho(); keypad(stdscr, TRUE); set_escdelay(25);
@@ -34,7 +32,10 @@ int main(int argc, char** argv){
         render_status_bar(ed, mode, argv[1]); 
         render_buffer(ed, mode);
         int ch = getch();
-        if (mode == NORMAL && ch == 'q') break;
+        if (mode == NORMAL && ch == 'M'){
+            save_to_file(ed->gb, argv[1]);
+            break;
+        }
         Mode prev = mode;
         handle_key(ed, &mode, ch);
         if (mode != prev) set_cursor_shape(mode);
