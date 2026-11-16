@@ -67,8 +67,10 @@ void handle_key(Editor* ed, Mode* mode, int ch){
             case 'd': move_right(ed); break;
             case 'D': move_to_line_end(ed); break;
             case 'A': move_to_line_start(ed); break;
-            case 'e': move_to_next_word(ed); break;
-            case 'q': move_to_prev_word(ed); break;
+            case 'e': move_to_start_next_word(ed); break;
+            case 'E': move_to_end_curr_word(ed); break;
+            case 'q': move_to_start_prev_word(ed); break;
+            case 'Q': move_to_start_curr_word(ed); break;
         }
     }
 }
