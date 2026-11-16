@@ -58,9 +58,16 @@ void handle_key(Editor* ed, Mode* mode, int ch){
         else if (ch == KEY_LEFT) move_left(ed);
         else if (ch == KEY_RIGHT) move_right(ed);
         else if (ch >= 32 && ch < 127) insert_char_editor(ed, (char)ch);
-    } else {
+    } else if (*mode == REPLACE){
+        if (ch >= 32 && ch <= 126){
+            replace(ed, (char)ch);
+            *mode = NORMAL;
+        } else *mode = NORMAL;
+    }
+    else {
         switch (ch){
             case 'i': *mode = INSERT; break;
+            case 'r': *mode = REPLACE; break;
             case 'j': move_up(ed); break;
             case 'f': move_down(ed); break;
             case 'd': move_left(ed); break;
@@ -76,6 +83,9 @@ void handle_key(Editor* ed, Mode* mode, int ch){
 }
 
 void set_cursor_shape(Mode mode){
-    printf("\033[%d q", mode == INSERT ? 6 : 2);
+    printf("\033[%d q", mode == INSERT ? 6 : mode == REPLACE ? 4 : 2);
     fflush(stdout);
 }
+
+
+
