@@ -22,6 +22,7 @@ size_t get_cursor_column(Editor* ed);
 void insert_char_editor(Editor* ed, char c);
 void backspace(Editor* ed);
 void delete_(Editor* ed);
+void replace(Editor* ed, char c);
 
 // General Movements
 void move_left(Editor* ed);

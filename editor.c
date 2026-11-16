@@ -59,7 +59,10 @@ void backspace(Editor* ed){
 void delete_(Editor* ed){
     if (ed->cursor >= ed->gb->text_size) return;
     delete_char(ed->gb, ed->cursor);
+}
 
+void replace(Editor* ed, char c){
+    replace_char(ed->gb, c, ed->cursor);
 }
 
 void move_left(Editor* ed){
