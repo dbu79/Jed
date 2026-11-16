@@ -96,10 +96,12 @@ void move_down(Editor* ed){
     ed->cursor = MIN(new_cursor, next_line_end);
 }
 
+// D
 void move_to_line_start(Editor* ed){
     ed->cursor = line_start(ed->gb, ed->cursor);
 }
 
+// K
 void move_to_line_end(Editor* ed){
     ed->cursor = line_end(ed->gb, ed->cursor);
 }
@@ -152,5 +154,13 @@ void move_to_start_curr_word(Editor* ed) {
 
 // S
 void move_to_end_prev_word(Editor* ed){
-     
+    size_t i = ed->cursor;
+    if (i == 0) return;
+
+    CharType type = classify(get_char(ed->gb, i));
+    while (i > 0 && classify(get_char(ed->gb, i)) == type) i--;
+
+    while (i > 0 && classify(get_char(ed->gb, i)) == WHITESPACE) i--;
+
+    ed->cursor = i;
 }
