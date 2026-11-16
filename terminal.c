@@ -61,16 +61,16 @@ void handle_key(Editor* ed, Mode* mode, int ch){
     } else {
         switch (ch){
             case 'i': *mode = INSERT; break;
-            case 'w': move_up(ed); break;
-            case 's': move_down(ed); break;
-            case 'a': move_left(ed); break;
-            case 'd': move_right(ed); break;
-            case 'D': move_to_line_end(ed); break;
-            case 'A': move_to_line_start(ed); break;
-            case 'e': move_to_start_next_word(ed); break;
-            case 'E': move_to_end_curr_word(ed); break;
-            case 'q': move_to_start_prev_word(ed); break;
-            case 'Q': move_to_start_curr_word(ed); break;
+            case 'j': move_up(ed); break;
+            case 'f': move_down(ed); break;
+            case 'd': move_left(ed); break;
+            case 'k': move_right(ed); break;
+            case 'K': move_to_line_end(ed); break;
+            case 'D': move_to_line_start(ed); break;
+            case 'l': move_to_start_next_word(ed); break;
+            case 'L': move_to_end_curr_word(ed); break;
+            case 's': move_to_start_curr_word(ed); break;
+            case 'S': move_to_end_prev_word(ed); break;
         }
     }
 }

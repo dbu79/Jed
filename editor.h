@@ -31,9 +31,9 @@ void move_down(Editor* ed);
 void move_to_line_start(Editor* ed);
 void move_to_line_end(Editor* ed);
 void move_to_start_next_word(Editor* ed);
-void move_to_start_prev_word(Editor* ed);
 void move_to_end_curr_word(Editor* ed);
 void move_to_start_curr_word(Editor* ed);
+void move_to_end_prev_word(Editor* ed);
 
 #endif // EDITOR_H
 

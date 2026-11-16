@@ -104,6 +104,7 @@ void move_to_line_end(Editor* ed){
     ed->cursor = line_end(ed->gb, ed->cursor);
 }
 
+// l
 void move_to_start_next_word(Editor* ed){
     size_t len = ed->gb->text_size;
     size_t i = ed->cursor;
@@ -119,7 +120,24 @@ void move_to_start_next_word(Editor* ed){
     ed->cursor = i;
 }
 
-void move_to_start_prev_word(Editor* ed) {
+// L
+void move_to_end_curr_word(Editor* ed){
+    size_t i = ed->cursor;
+    size_t len = ed->gb->text_size;
+    if (i + 1 >= len) return;
+    
+    i++;
+    while (i < len && classify(get_char(ed->gb, i)) == WHITESPACE) i++;
+    if (i >= len) return;
+
+    CharType type = classify(get_char(ed->gb, i));
+    while (i + 1 < len && classify(get_char(ed->gb, i + 1)) == type) i++;
+    
+    ed->cursor = i;
+}
+
+// s
+void move_to_start_curr_word(Editor* ed) {
     size_t i = ed->cursor;
     if (i == 0) return;
 
@@ -132,22 +150,7 @@ void move_to_start_prev_word(Editor* ed) {
     ed->cursor = i;
 }
 
-void move_to_end_curr_word(Editor* ed){
-    size_t i = ed->cursor;
-    size_t len = ed->gb->text_size;
-    if (i >= len) return;
-
-    CharType type = classify(get_char(ed->gb, i));
-
-    while (i < len && classify(get_char(ed->gb, i)) == type) i++;
-    
-    ed->cursor = i - 1;
-}
-void move_to_start_curr_word(Editor* ed){
-    size_t i = ed->cursor; 
-    if (i == 0) return;
-    
-    CharType type = classify(get_char(ed->gb, i));
-    while (i > 0 && classify(get_char(ed->gb, i)) == type) i--;
-    ed->cursor = i + 1;
+// S
+void move_to_end_prev_word(Editor* ed){
+     
 }
