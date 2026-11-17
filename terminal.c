@@ -4,7 +4,16 @@
 #include "editor.h"
 #include <string.h>
 
-#define OFFSET 4; // Fixed for now, maybe change later
+#define OFFSET 4; 
+
+static int digits(int n){
+    int d = 1;
+    while (n >= 10){
+        n /= 10;
+        ++d;
+    }
+    return d;
+}
 
 void render_buffer(Editor* ed, Mode mode){
     move(0, 0);
@@ -54,9 +63,11 @@ void render_line_numbers(Editor* ed){
     for (size_t i = 0; i < ed->gb->text_size; i++){
         if (get_char(ed->gb, i) == '\n') count++;
     }
+
+    int offset = digits(count) + 1;
     attron(A_DIM);
-    for (size_t line_num = 0; line_num < count && line_num < rows - 1; line_num++){
-        mvprintw(line_num, 1, "%zu", line_num + 1);
+    for (int line_num = 0; line_num < count && line_num < rows - 1; line_num++){
+        mvprintw(line_num, 0, "%*d ", offset - 1, line_num + 1);
     }
     attroff(A_DIM);
 }
