@@ -12,7 +12,6 @@ int main(int argc, char** argv){
 
     GapBuffer* gb = create_buffer(128);
 
-
     if (!load_file(gb, argv[1])){
         free_buffer(gb);
         return 1;
@@ -20,7 +19,6 @@ int main(int argc, char** argv){
 
     Editor* ed =  calloc(1, sizeof(Editor));
     ed->gb = gb;
-    ed->cursor = ed->gb->text_size;
     ed->cursor = 0;
     Mode mode = NORMAL;
 
@@ -29,10 +27,11 @@ int main(int argc, char** argv){
 
     while(1){
         erase();
+        render_line_numbers(ed);
         render_status_bar(ed, mode, argv[1]); 
         render_buffer(ed, mode);
         int ch = getch();
-        if (mode == NORMAL && ch == 'M'){
+        if (mode == NORMAL && ch == 'Q'){
             save_to_file(ed->gb, argv[1]);
             break;
         }

@@ -4,14 +4,30 @@
 #include "editor.h"
 #include <string.h>
 
+#define OFFSET 4; // Fixed for now, maybe change later
+
 void render_buffer(Editor* ed, Mode mode){
     move(0, 0);
-    int cy = 0, cx = 0;
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);
+    int y = 0, x = OFFSET;
+    int cy = 0, cx = OFFSET;
 
     for (size_t i = 0; i <= ed->gb->text_size; i++){
-        if (i == ed->cursor) getyx(stdscr, cy, cx);
+        if (i == ed->cursor){
+            cy = y;
+            cx = x;
+        }
         if (i == ed->gb->text_size) break;
-        addch(get_char(ed->gb, i));
+        char c = get_char(ed->gb, i);
+        if (c == '\n'){
+            y++;
+            x = OFFSET;
+            if (y >= rows - 1) break;
+        } else if (x < cols){
+            mvaddch(y, x, c);
+            x++;
+        }
     }
     move(cy, cx);
 }
@@ -23,12 +39,26 @@ void render_status_bar(Editor* ed, Mode mode, char* filename){
     mvprintw(rows - 1, 0, "%s", mode == INSERT ? "INSERT" : "NORMAL");
 
     int cy, cx;
-    getyx(stdscr, cy, cx);
     get_screen_position(ed, &cy, &cx);
     mvprintw(rows - 1, 8, "[ %d : %d ]", cx, cy);
 
     int len = strlen(filename);
     mvprintw(rows - 1, cols - len - 1, "%s", filename);
+}
+
+void render_line_numbers(Editor* ed){
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);
+
+    size_t count = 1;
+    for (size_t i = 0; i < ed->gb->text_size; i++){
+        if (get_char(ed->gb, i) == '\n') count++;
+    }
+    attron(A_DIM);
+    for (size_t line_num = 0; line_num < count && line_num < rows - 1; line_num++){
+        mvprintw(line_num, 1, "%zu", line_num + 1);
+    }
+    attroff(A_DIM);
 }
 
 void get_screen_position(Editor* ed, int* y, int* x){
@@ -88,6 +118,3 @@ void set_cursor_shape(Mode mode){
     printf("\033[%d q", mode == INSERT ? 6 : mode == REPLACE ? 4 : 2);
     fflush(stdout);
 }
-
-
-

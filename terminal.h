@@ -7,6 +7,7 @@ typedef enum { NORMAL, INSERT, REPLACE } Mode;
 
 void render_buffer(Editor* ed, Mode mode);
 void render_status_bar(Editor* ed, Mode mode, char* filename);
+void render_line_numbers(Editor* ed);
 void get_screen_position(Editor* ed, int* y, int* x);
 void handle_key(Editor* ed, Mode* mode, int ch);
 void set_cursor_shape(Mode mode);
