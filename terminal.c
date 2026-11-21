@@ -108,6 +108,7 @@ void handle_key(Editor* ed, Mode* mode, int ch){
     else {
         switch (ch){
             case 'i': *mode = INSERT; break;
+            case 'a': *mode = INSERT; move_right(ed); break;
             case 'r': *mode = REPLACE; break;
             case 'j': move_up(ed); break;
             case 'f': move_down(ed); break;
