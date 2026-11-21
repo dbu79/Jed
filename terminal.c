@@ -104,8 +104,7 @@ void handle_key(Editor* ed, Mode* mode, int ch){
             replace(ed, (char)ch);
             *mode = NORMAL;
         } else *mode = NORMAL;
-    }
-    else {
+    } else {
         switch (ch){
             case 'i': *mode = INSERT; break;
             case 'a': *mode = INSERT; move_right(ed); break;
@@ -122,6 +121,15 @@ void handle_key(Editor* ed, Mode* mode, int ch){
             case 'L': move_to_end_curr_word(ed); break;
             case 's': move_to_start_curr_word(ed); break;
             case 'S': move_to_end_prev_word(ed); break;
+        }
+    }
+
+    if (*mode == NORMAL){
+        if (get_char(ed->gb, ed->cursor) == '\n'){
+            ed->cursor--;
+        }
+        if (get_char(ed->gb, ed->cursor) == EOF){
+            ed->cursor--;
         }
     }
 }
