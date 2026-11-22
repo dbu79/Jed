@@ -7,8 +7,8 @@
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
 
 CharType classify(char c){
-    if (isspace((unsigned char)c)) return WHITESPACE;
-    if (isalnum((unsigned char)c) || c == '_') return LETTER;
+    if (isspace((char)c)) return WHITESPACE;
+    if (isalnum((char)c) || c == '_') return LETTER;
     return OTHER;
 };
 
@@ -69,12 +69,14 @@ void move_left(Editor* ed){
     if (ed->cursor > 0) {
         ed->cursor--;   
     }
+    ed->desired_col = get_cursor_column(ed);
 }
 
 void move_right(Editor* ed){
     if (ed->cursor < ed->gb->text_size){
         ed->cursor++;
     }
+    ed->desired_col = get_cursor_column(ed);
 }
 
 void move_up(Editor* ed){
@@ -83,7 +85,7 @@ void move_up(Editor* ed){
 
     size_t prev_line_start = line_start(ed->gb, curr_line_start - 1);
     size_t prev_line_end = curr_line_start - 1;
-    size_t new_cursor = prev_line_start + get_cursor_column(ed);
+    size_t new_cursor = prev_line_start + ed->desired_col;
 
     ed->cursor = MIN(new_cursor, prev_line_end);
 }
@@ -94,7 +96,7 @@ void move_down(Editor* ed){
     
     size_t next_line_start = curr_line_end + 1;
     size_t next_line_end = line_end(ed->gb, next_line_start);
-    size_t new_cursor = next_line_start + get_cursor_column(ed);
+    size_t new_cursor = next_line_start + ed->desired_col;
 
     ed->cursor = MIN(new_cursor, next_line_end);
 }
