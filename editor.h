@@ -8,6 +8,7 @@ typedef struct {
     GapBuffer* gb;
     size_t cursor; 
     size_t desired_col;
+    size_t multiplier;
 } Editor; 
 
 typedef enum { WHITESPACE, LETTER, OTHER } CharType;

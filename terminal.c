@@ -3,6 +3,7 @@
 #include "terminal.h"
 #include "editor.h"
 #include <string.h>
+#include <ctype.h>
 
 #define OFFSET 4; 
 
@@ -88,6 +89,7 @@ void get_screen_position(Editor* ed, int* y, int* x){
 }
 
 void handle_key(Editor* ed, Mode* mode, int ch){
+    size_t multiplier = 0; 
     if (*mode == INSERT){
         if (ch == 27) *mode = NORMAL;
         else if (ch == KEY_BACKSPACE) backspace(ed);
@@ -105,13 +107,17 @@ void handle_key(Editor* ed, Mode* mode, int ch){
             *mode = NORMAL;
         } else *mode = NORMAL;
     } else {
+        if (isdigit(ch)){
+            ed->multiplier = (ed->multiplier * 10) + (ch - '0');
+            return;
+        }
         switch (ch){
             case 'i': *mode = INSERT; break;
             case 'a': *mode = INSERT; move_right(ed); break;
             case 'r': *mode = REPLACE; break;
+            case 'd': move_left(ed); break;
             case 'j': move_up(ed); break;
             case 'f': move_down(ed); break;
-            case 'd': move_left(ed); break;
             case 'k': move_right(ed); break;
             case 'K': move_to_line_end(ed); break;
             case 'D': move_to_line_start(ed); break;
@@ -122,6 +128,7 @@ void handle_key(Editor* ed, Mode* mode, int ch){
             case 's': move_to_start_curr_word(ed); break;
             case 'S': move_to_end_prev_word(ed); break;
         }
+        ed->multiplier = 0;
     }
 
     if (*mode == NORMAL){

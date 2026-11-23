@@ -66,39 +66,51 @@ void replace(Editor* ed, char c){
 }
 
 void move_left(Editor* ed){
-    if (ed->cursor > 0) {
-        ed->cursor--;   
+    if (ed->multiplier == 0) ed->multiplier = 1;
+    for (size_t i = 0; i < ed->multiplier; i++){
+        if (ed->cursor > 0) {
+            ed->cursor--;   
+        }
     }
     ed->desired_col = get_cursor_column(ed);
 }
 
 void move_right(Editor* ed){
-    if (ed->cursor < ed->gb->text_size){
-        ed->cursor++;
+    if (ed->multiplier == 0) ed->multiplier = 1;
+    for (size_t i = 0; i < ed->multiplier; i++){
+        if (ed->cursor < ed->gb->text_size){
+            ed->cursor++;
+        }
     }
     ed->desired_col = get_cursor_column(ed);
 }
 
 void move_up(Editor* ed){
-    size_t curr_line_start = line_start(ed->gb, ed->cursor);
-    if (curr_line_start == 0) return;
+    if (ed->multiplier == 0) ed->multiplier = 1;
+    for (size_t i = 0; i < ed->multiplier; i++){
+        size_t curr_line_start = line_start(ed->gb, ed->cursor);
+        if (curr_line_start == 0) return;
 
-    size_t prev_line_start = line_start(ed->gb, curr_line_start - 1);
-    size_t prev_line_end = curr_line_start - 1;
-    size_t new_cursor = prev_line_start + ed->desired_col;
+        size_t prev_line_start = line_start(ed->gb, curr_line_start - 1);
+        size_t prev_line_end = curr_line_start - 1;
+        size_t new_cursor = prev_line_start + ed->desired_col;
 
-    ed->cursor = MIN(new_cursor, prev_line_end);
+        ed->cursor = MIN(new_cursor, prev_line_end);
+    }
 }
 
 void move_down(Editor* ed){
-    size_t curr_line_end = line_end(ed->gb, ed->cursor);
-    if (curr_line_end == ed->gb->text_size) return;
-    
-    size_t next_line_start = curr_line_end + 1;
-    size_t next_line_end = line_end(ed->gb, next_line_start);
-    size_t new_cursor = next_line_start + ed->desired_col;
+    if (ed->multiplier == 0) ed->multiplier = 1;
+    for (size_t i = 0; i < ed->multiplier; i++){
+        size_t curr_line_end = line_end(ed->gb, ed->cursor);
+        if (curr_line_end == ed->gb->text_size) return;
+        
+        size_t next_line_start = curr_line_end + 1;
+        size_t next_line_end = line_end(ed->gb, next_line_start);
+        size_t new_cursor = next_line_start + ed->desired_col;
 
-    ed->cursor = MIN(new_cursor, next_line_end);
+        ed->cursor = MIN(new_cursor, next_line_end);
+    }
 }
 
 // D

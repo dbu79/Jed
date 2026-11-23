@@ -1,1 +1,5 @@
-hello.
+hello hello hello hello
+int main(){
+int x = y + y;
+}
+x->y
