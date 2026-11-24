@@ -191,3 +191,14 @@ void move_to_end_prev_word(Editor* ed){
 
     ed->cursor = i;
 }
+
+void delete_line(Editor* ed){
+    size_t start = line_start(ed->gb, ed->cursor);
+    size_t end = line_end(ed->gb, ed->cursor);
+
+    if (end < ed->gb->text_size) end++;
+    else if (start > 0) start--;
+
+    delete_range(ed->gb, start, end);
+    ed->cursor = start;
+}
