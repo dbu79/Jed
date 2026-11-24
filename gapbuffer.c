@@ -103,6 +103,15 @@ int delete_char(GapBuffer* gb, size_t location){
      return 1;
 }
 
+int delete_range(GapBuffer* gb, size_t start, size_t end){
+    if (end <= start) return 0;
+
+    move_gap_to(gb, start);
+    gb->gap_end += (end - start);
+    gb->text_size = gb->text_size - (end - start);
+    return 1;
+}
+
 char get_char(GapBuffer* gb, size_t location){
     if (location >= gb->text_size) return EOF;
     if (location < gb->gap_start){

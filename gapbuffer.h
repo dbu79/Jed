@@ -18,6 +18,7 @@ void move_gap_to(GapBuffer* gb, size_t location);
 int insert_char(GapBuffer* gb, char c, size_t location);
 int replace_char(GapBuffer* gb, char c, size_t location);
 int delete_char(GapBuffer* gb, size_t location);
+int delete_range(GapBuffer* gb, size_t start, size_t end);
 char get_char(GapBuffer* gb, size_t location);
 
 #endif // GAP_BUFFER_H 
