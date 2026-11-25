@@ -5,7 +5,7 @@
 #include <string.h>
 #include <ctype.h>
 
-#define OFFSET 4; 
+#define OFFSET 4
 
 static int digits(int n){
     int d = 1;
@@ -20,22 +20,26 @@ void render_buffer(Editor* ed, Mode mode){
     move(0, 0);
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
-    int y = 0, x = OFFSET;
-    int cy = 0, cx = OFFSET;
+    int y = 0, x = OFFSET; // Draw position
+    int cy = 0, cx = OFFSET; // Cursor position
 
     for (size_t i = 0; i <= ed->gb->text_size; i++){
         if (i == ed->cursor){
-            cy = y;
+            cy = y - ed->top_row;
             cx = x;
+            if (cx >= cols) cx = cols - 1;
         }
         if (i == ed->gb->text_size) break;
         char c = get_char(ed->gb, i);
         if (c == '\n'){
             y++;
             x = OFFSET;
-            if (y >= rows - 1) break;
+            if (y - ed->top_row >= rows - 1) break;
         } else if (x < cols){
-            mvaddch(y, x, c);
+            mvaddch(y - ed->top_row, x, c);
+            x++;
+        } else if (y >= ed->top_row){}
+        else {
             x++;
         }
     }

@@ -9,6 +9,7 @@ typedef struct {
     size_t cursor; 
     size_t desired_col;
     size_t multiplier;
+    int top_row; 
 } Editor; 
 
 typedef enum { WHITESPACE, LETTER, OTHER } CharType;
@@ -19,6 +20,8 @@ size_t line_end(GapBuffer* gb, size_t location);
 size_t count_lines(GapBuffer* gb);
 size_t get_cursor_line(Editor* ed);
 size_t get_cursor_column(Editor* ed);
+
+void scroll_to_cursor(Editor* ed, size_t text_rows);
 
 void insert_char_editor(Editor* ed, char c);
 void replace(Editor* ed, char c);

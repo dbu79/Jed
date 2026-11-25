@@ -45,6 +45,12 @@ size_t get_cursor_column(Editor* ed){
     return col;
 }
 
+void scroll_to_cursor(Editor* ed, size_t text_rows){
+    size_t cl = get_cursor_line(ed);
+    if (cl < ed->top_row) ed->top_row = cl;
+    else if (cl >= ed->top_row + text_rows) ed->top_row = cl - text_rows + 1;
+}
+
 void insert_char_editor(Editor* ed, char c){
     insert_char(ed->gb, c, ed->cursor);
     ed->cursor++;

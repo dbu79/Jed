@@ -20,12 +20,16 @@ int main(int argc, char** argv){
     Editor* ed =  calloc(1, sizeof(Editor));
     ed->gb = gb;
     ed->cursor = 0;
+    ed->top_row = 0;
     Mode mode = NORMAL;
 
     initscr(); raw(); noecho(); keypad(stdscr, TRUE); set_escdelay(25);
     set_cursor_shape(mode);
 
     while(1){
+        int rows, cols;
+        getmaxyx(stdscr, rows, cols);
+        scroll_to_cursor(ed, rows - 1);
         erase();
         render_line_numbers(ed);
         render_status_bar(ed, mode, argv[1]); 
