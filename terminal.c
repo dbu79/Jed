@@ -59,18 +59,30 @@ void render_status_bar(Editor* ed, Mode mode, char* filename){
 void render_line_numbers(Editor* ed){
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
+    int max_rows = rows - 1; 
 
-    size_t count = 1;
+    int count = 1;
     for (size_t i = 0; i < ed->gb->text_size; i++){
-        if (get_char(ed->gb, i) == '\n') count++;
+        if (get_char(ed->gb, i) == '\n'){
+            count++;
+        }
     }
 
     int offset = digits(count) + 1;
+    int cur_line = get_cursor_line(ed);
     attron(A_DIM);
-    for (int line_num = 0; line_num < count && line_num < rows - 1; line_num++){
-        mvprintw(line_num, 0, "%*d ", offset - 1, line_num + 1);
-    }
+    for (int r = 0; r < cur_line && r < max_rows; r++)
+        mvprintw(r, 0, "%*d ", offset - 1, cur_line - r);
+
+    for (int r = cur_line + 1; r < count && r < max_rows; r++)
+        mvprintw(r, 0, "%*d ", offset - 1, r - cur_line);
     attroff(A_DIM);
+
+    if (cur_line < max_rows) {
+        attron(A_BOLD);
+        mvprintw(cur_line, 0, "%-*d ", offset - 1, cur_line + 1);
+        attroff(A_BOLD);
+}
 }
 
 void get_screen_position(Editor* ed, int* y, int* x){
@@ -92,6 +104,11 @@ void handle_key(Editor* ed, Mode* mode, int ch){
     size_t multiplier = 0; 
     if (*mode == INSERT){
         if (ch == 27) *mode = NORMAL;
+        else if (ch == '\t'){
+            for (int i = 0; i < 4; i++){
+                insert_char_editor(ed, ' ');
+            }
+        } 
         else if (ch == KEY_BACKSPACE) backspace(ed);
         else if (ch == 127) delete_(ed);
         else if (ch == KEY_ENTER || ch == '\n') insert_char_editor(ed, '\n');
@@ -127,6 +144,7 @@ void handle_key(Editor* ed, Mode* mode, int ch){
             case 'L': move_to_end_curr_word(ed); break;
             case 's': move_to_start_curr_word(ed); break;
             case 'S': move_to_end_prev_word(ed); break;
+            case 'c': delete_line(ed);
         }
         ed->multiplier = 0;
     }
