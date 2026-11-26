@@ -2,10 +2,11 @@
 #include <stdio.h>
 #include "terminal.h"
 #include "editor.h"
+#include "colors.h"
 #include <string.h>
 #include <ctype.h>
 
-#define OFFSET 4
+#define OFFSET 5
 
 static int digits(int n){
     int d = 1;
@@ -34,7 +35,7 @@ void render_buffer(Editor* ed, Mode mode){
         if (c == '\n'){
             y++;
             x = OFFSET;
-            if (y - ed->top_row >= rows - 1) break;
+            if (y - ed->top_row >= rows - 2) break;
         } else if (x < cols){
             mvaddch(y - ed->top_row, x, c);
             x++;
@@ -50,20 +51,26 @@ void render_status_bar(Editor* ed, Mode mode, char* filename){
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
     
-    mvprintw(rows - 1, 0, "%s", mode == INSERT ? "INSERT" : "NORMAL");
+    init_colors();
+
+    mvhline(rows - 2, 0, ' ', cols);
+
+    attron(COLOR_PAIR(1));
+    mvprintw(rows - 2, 1, "%s", mode == INSERT ? "-- INSERT --" : "-- NORMAL --");
+    attroff(COLOR_PAIR(1));
 
     int cy, cx;
     get_screen_position(ed, &cy, &cx);
-    mvprintw(rows - 1, 8, "[ %d : %d ]", cx, cy);
+    mvprintw(rows - 2, 16, "[ %d : %d ]", cx, cy);
 
     int len = strlen(filename);
-    mvprintw(rows - 1, cols - len - 1, "%s", filename);
+    mvprintw(rows - 2, cols - len - 1, "%s", filename);
 }
 
 void render_line_numbers(Editor* ed){
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
-    int max_rows = rows - 1; 
+    int max_rows = rows - 2; 
 
     int count = 1;
     for (size_t i = 0; i < ed->gb->text_size; i++){
@@ -74,17 +81,18 @@ void render_line_numbers(Editor* ed){
 
     int offset = digits(count) + 1;
     int cur_line = get_cursor_line(ed);
+
     attron(A_DIM);
     for (int r = 0; r < cur_line && r < max_rows; r++)
-        mvprintw(r, 0, "%*d ", offset - 1, cur_line - r);
+        mvprintw(r, 0, "%*d ", offset, cur_line - r);
 
     for (int r = cur_line + 1; r < count && r < max_rows; r++)
-        mvprintw(r, 0, "%*d ", offset - 1, r - cur_line);
+        mvprintw(r, 0, "%*d ", offset, r - cur_line);
     attroff(A_DIM);
 
     if (cur_line < max_rows) {
         attron(A_BOLD);
-        mvprintw(cur_line, 0, "%-*d ", offset - 1, cur_line + 1);
+        mvprintw(cur_line, 0, "%*d ", offset, cur_line + 1);
         attroff(A_BOLD);
 }
 }

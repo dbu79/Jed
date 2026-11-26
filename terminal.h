@@ -3,7 +3,7 @@
 #include "gapbuffer.h"
 #include "editor.h"
 
-typedef enum { NORMAL, INSERT, REPLACE } Mode;
+typedef enum { NORMAL, INSERT, REPLACE, VISUAL } Mode;
 
 void render_buffer(Editor* ed, Mode mode);
 void render_status_bar(Editor* ed, Mode mode, char* filename);

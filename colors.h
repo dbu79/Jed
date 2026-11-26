@@ -2,28 +2,16 @@
 #define COLORS
 #include <ncurses.h>
 
-enum Color {
-    BG, 
-    FG, 
-    DIM, 
-    LINE, 
-    MUTED,
+typedef enum {
+    BG = 16,     
+    FG,     
+    WHITE,  
+    GOLD,   
+    GREY,   
+    DIM,    
+    LINE,   
     COMMENT,
-
-    WHITE,
-    CONST, 
-    HIGHLIGHT,
-    INFO,
-    SUCCESS,
-    WARNING,
-    DANGER,
-
-    GREEN, 
-    ORANGE,
-    RED,
-    PINK,
-    CYAN,
-};
+} Color;
 
 void init_colors(void);
 

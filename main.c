@@ -25,11 +25,20 @@ int main(int argc, char** argv){
 
     initscr(); raw(); noecho(); keypad(stdscr, TRUE); set_escdelay(25);
     set_cursor_shape(mode);
+    
+    if (has_colors() == FALSE){
+        free_buffer(ed->gb);
+        free(ed);
+        endwin();
+        printf("Your terminal does not support color\n");
+        exit(1);
+    }
 
     while(1){
         int rows, cols;
         getmaxyx(stdscr, rows, cols);
-        scroll_to_cursor(ed, rows - 1);
+        scroll_to_cursor(ed, rows - 2);
+        bkgd(COLOR_PAIR(1));
         erase();
         render_line_numbers(ed);
         render_status_bar(ed, mode, argv[1]); 
