@@ -17,7 +17,7 @@ static int digits(int n){
     return d;
 }
 
-void render_buffer(Editor* ed, Mode mode){
+void render_buffer(Editor* ed){
     move(0, 0);
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
@@ -35,7 +35,7 @@ void render_buffer(Editor* ed, Mode mode){
         if (c == '\n'){
             y++;
             x = OFFSET;
-            if (y - ed->top_row >= rows - 2) break;
+            if (y - ed->top_row >= rows - 1) break;
         } else if (x < cols){
             mvaddch(y - ed->top_row, x, c);
             x++;
@@ -53,18 +53,18 @@ void render_status_bar(Editor* ed, Mode mode, char* filename){
     
     init_colors();
 
-    mvhline(rows - 2, 0, ' ', cols);
+    mvhline(rows - 1, 0, ' ', cols);
 
-    attron(COLOR_PAIR(1));
-    mvprintw(rows - 2, 1, "%s", mode == INSERT ? "-- INSERT --" : "-- NORMAL --");
-    attroff(COLOR_PAIR(1));
+    attron(COLOR_PAIR(2));
+    mvprintw(rows - 1, 1, "%s", mode == INSERT ? "-- INSERT --" : "-- NORMAL --");
+    attroff(COLOR_PAIR(2));
 
     int cy, cx;
     get_screen_position(ed, &cy, &cx);
-    mvprintw(rows - 2, 16, "[ %d : %d ]", cx, cy);
+    mvprintw(rows - 1, 16, "[ %d : %d ]", cx, cy);
 
     int len = strlen(filename);
-    mvprintw(rows - 2, cols - len - 1, "%s", filename);
+    mvprintw(rows - 1, cols - len - 1, "%s", filename);
 }
 
 void render_line_numbers(Editor* ed){
@@ -112,53 +112,76 @@ void get_screen_position(Editor* ed, int* y, int* x){
     }
 }
 
+void handle_insert(Editor* ed, Mode* mode, int ch){
+    if (ch == 27) *mode = NORMAL;
+    else if (ch == '\t'){
+        for (int i = 0; i < 4; i++){
+            insert_char_editor(ed, ' ');
+        }
+    } 
+    else if (ch == KEY_BACKSPACE) backspace(ed);
+    else if (ch == 127) delete_(ed);
+    else if (ch == KEY_ENTER || ch == '\n') insert_char_editor(ed, '\n');
+    else if (ch == '\t') insert_char_editor(ed, '\t');
+    else if (ch == KEY_UP) move_up(ed);
+    else if (ch == KEY_DOWN) move_down(ed);
+    else if (ch == KEY_LEFT) move_left(ed);
+    else if (ch == KEY_RIGHT) move_right(ed);
+    else if (ch >= 32 && ch < 127) insert_char_editor(ed, (char)ch);
+}
+void handle_normal(Editor* ed, Mode* mode, int ch){
+    if (isdigit(ch)){
+        ed->multiplier = (ed->multiplier * 10) + (ch - '0');
+        return;
+    }
+    if (ch == 127) delete_(ed);
+    
+    if (ed->pending_key){
+        int first = ed->pending_key;
+        ed->pending_key = 0;
+
+        if (first == 'c' && ch == 'l'){
+            delete_line(ed);
+        }
+        ed->multiplier = 0;
+        return;
+    }
+
+    switch (ch){
+        case 'i': *mode = INSERT; break;
+        case 'a': *mode = INSERT; move_right(ed); break;
+        case 'r': *mode = REPLACE; break;
+        case 'd': move_left(ed); break;
+        case 'j': move_up(ed); break;
+        case 'f': move_down(ed); break;
+        case 'k': move_right(ed); break;
+        case 'K': move_to_line_end(ed); break;
+        case 'D': move_to_line_start(ed); break;
+        case 'J': move_to_file_start(ed); break;
+        case 'F': move_to_file_end(ed); break;
+        case 'l': move_to_start_next_word(ed); break;
+        case 'L': move_to_end_curr_word(ed); break;
+        case 's': move_to_start_curr_word(ed); break;
+        case 'S': move_to_end_prev_word(ed); break;
+        case 'c': ed->pending_key = ch; return;
+    }
+    ed->multiplier = 0;
+}
+void handle_replace(Editor* ed, Mode* mode, int ch){
+    if (ch >= 32 && ch <= 126){
+        replace(ed, (char)ch);
+        *mode = NORMAL;
+    } else *mode = NORMAL;
+}
+
 void handle_key(Editor* ed, Mode* mode, int ch){
     size_t multiplier = 0; 
     if (*mode == INSERT){
-        if (ch == 27) *mode = NORMAL;
-        else if (ch == '\t'){
-            for (int i = 0; i < 4; i++){
-                insert_char_editor(ed, ' ');
-            }
-        } 
-        else if (ch == KEY_BACKSPACE) backspace(ed);
-        else if (ch == 127) delete_(ed);
-        else if (ch == KEY_ENTER || ch == '\n') insert_char_editor(ed, '\n');
-        else if (ch == '\t') insert_char_editor(ed, '\t');
-        else if (ch == KEY_UP) move_up(ed);
-        else if (ch == KEY_DOWN) move_down(ed);
-        else if (ch == KEY_LEFT) move_left(ed);
-        else if (ch == KEY_RIGHT) move_right(ed);
-        else if (ch >= 32 && ch < 127) insert_char_editor(ed, (char)ch);
+        handle_insert(ed, mode, ch);
     } else if (*mode == REPLACE){
-        if (ch >= 32 && ch <= 126){
-            replace(ed, (char)ch);
-            *mode = NORMAL;
-        } else *mode = NORMAL;
+        handle_replace(ed, mode, ch);
     } else {
-        if (isdigit(ch)){
-            ed->multiplier = (ed->multiplier * 10) + (ch - '0');
-            return;
-        }
-        switch (ch){
-            case 'i': *mode = INSERT; break;
-            case 'a': *mode = INSERT; move_right(ed); break;
-            case 'r': *mode = REPLACE; break;
-            case 'd': move_left(ed); break;
-            case 'j': move_up(ed); break;
-            case 'f': move_down(ed); break;
-            case 'k': move_right(ed); break;
-            case 'K': move_to_line_end(ed); break;
-            case 'D': move_to_line_start(ed); break;
-            case 'J': move_to_file_start(ed); break;
-            case 'F': move_to_file_end(ed); break;
-            case 'l': move_to_start_next_word(ed); break;
-            case 'L': move_to_end_curr_word(ed); break;
-            case 's': move_to_start_curr_word(ed); break;
-            case 'S': move_to_end_prev_word(ed); break;
-            case 'c': delete_line(ed);
-        }
-        ed->multiplier = 0;
+        handle_normal(ed, mode, ch);
     }
 
     if (*mode == NORMAL){

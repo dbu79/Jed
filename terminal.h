@@ -5,10 +5,14 @@
 
 typedef enum { NORMAL, INSERT, REPLACE, VISUAL } Mode;
 
-void render_buffer(Editor* ed, Mode mode);
+void render_buffer(Editor* ed);
 void render_status_bar(Editor* ed, Mode mode, char* filename);
 void render_line_numbers(Editor* ed);
+
 void get_screen_position(Editor* ed, int* y, int* x);
+void handle_insert(Editor* ed, Mode* mode, int ch);
+void handle_normal(Editor* ed, Mode* mode, int ch);
+void handle_replace(Editor* ed, Mode* mode, int ch);
 void handle_key(Editor* ed, Mode* mode, int ch);
 void set_cursor_shape(Mode mode);
 #endif // !TERMINAL_H

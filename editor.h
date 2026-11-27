@@ -10,6 +10,7 @@ typedef struct {
     size_t desired_col;
     size_t multiplier;
     int top_row; 
+    int pending_key;
 } Editor; 
 
 typedef enum { WHITESPACE, LETTER, OTHER } CharType;
