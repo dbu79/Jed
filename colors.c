@@ -6,7 +6,7 @@ void init_colors(void){
 
     if (!can_change_color()) return;
     
-    init_color(BG,        63,   63,   63);
+    init_color(BG,        0,   0,   0);
     init_color(FG,        690,  690,  690);
     init_color(WHITE,    1000, 1000, 1000);
     init_color(GOLD,     851,  729,  451);
@@ -16,4 +16,6 @@ void init_colors(void){
     init_color(COMMENT,   314,  345,  365);
 
     init_pair(1, WHITE, BG);
+    init_pair(2, GOLD, BG);
+    init_pair(3, WHITE, GREY);
 }
