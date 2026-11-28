@@ -67,6 +67,24 @@ void delete_(Editor* ed){
     delete_char(ed->gb, ed->cursor);
 }
 
+void delete_line(Editor* ed){
+    size_t start = line_start(ed->gb, ed->cursor);
+    size_t end = line_end(ed->gb, ed->cursor);
+
+    if (end < ed->gb->text_size) end++;
+    else if (start > 0) start--;
+
+    delete_range(ed->gb, start, end);
+    ed->cursor = start;
+}
+
+void delete_word(Editor* ed){
+    size_t start = ed->cursor;
+    move_to_start_next_word(ed);
+    delete_range(ed->gb, start, ed->cursor);
+    ed->cursor = start;
+}
+
 void replace(Editor* ed, char c){
     replace_char(ed->gb, c, ed->cursor);
 }
@@ -196,15 +214,4 @@ void move_to_end_prev_word(Editor* ed){
     while (i > 0 && classify(get_char(ed->gb, i)) == WHITESPACE) i--;
 
     ed->cursor = i;
-}
-
-void delete_line(Editor* ed){
-    size_t start = line_start(ed->gb, ed->cursor);
-    size_t end = line_end(ed->gb, ed->cursor);
-
-    if (end < ed->gb->text_size) end++;
-    else if (start > 0) start--;
-
-    delete_range(ed->gb, start, end);
-    ed->cursor = start;
 }

@@ -4,6 +4,14 @@
 #include "terminal.h"
 #include "gapbuffer.h"
 
+// To Do 
+// Multiple character actions [x]
+// Delete word action [ ]
+// Syntax Highlighting [ ]
+// Command Line [ ]
+// Delete key [ ]
+// Visual Mode [ ]
+
 int main(int argc, char** argv){
     if (argc < 2){
         printf("Usage: ./main <filename>\n");
@@ -37,12 +45,12 @@ int main(int argc, char** argv){
     while(1){
         int rows, cols;
         getmaxyx(stdscr, rows, cols);
-        scroll_to_cursor(ed, rows - 2);
+        scroll_to_cursor(ed, rows - 1);
         bkgd(COLOR_PAIR(1));
         erase();
         render_line_numbers(ed);
         render_status_bar(ed, mode, argv[1]); 
-        render_buffer(ed, mode);
+        render_buffer(ed);
         int ch = getch();
         if (mode == NORMAL && ch == 'Q'){
             save_to_file(ed->gb, argv[1]);

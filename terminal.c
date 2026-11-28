@@ -140,8 +140,11 @@ void handle_normal(Editor* ed, Mode* mode, int ch){
         int first = ed->pending_key;
         ed->pending_key = 0;
 
-        if (first == 'c' && ch == 'l'){
-            delete_line(ed);
+        if (first == 'c'){
+            switch (ch){
+                case 'l': delete_line(ed);
+                case 'w': delete_word(ed);
+            }
         }
         ed->multiplier = 0;
         return;

@@ -10,3 +10,5 @@
 | `L` | end of current word | 
 | `s` | start of current word | 
 | `S` | end of previous word | 
+| `cl` | delete line | 
+| `cw` | delete word | 
