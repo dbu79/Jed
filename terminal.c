@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include "terminal.h"
 #include "editor.h"
+#include "file.h"
 #include "colors.h"
 #include <string.h>
 #include <ctype.h>
@@ -94,7 +95,15 @@ void render_line_numbers(Editor* ed){
         attron(A_BOLD);
         mvprintw(cur_line, 0, "%*d ", offset, cur_line + 1);
         attroff(A_BOLD);
+    }
 }
+
+void render_command_line(Editor* ed, Mode* mode){
+    if (*mode != COMMAND) return;
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);
+    mvaddch(rows - 2, 1, ':');
+    if (ed->cmd) addch(ed->cmd);
 }
 
 void get_screen_position(Editor* ed, int* y, int* x){
@@ -129,6 +138,7 @@ void handle_insert(Editor* ed, Mode* mode, int ch){
     else if (ch == KEY_RIGHT) move_right(ed);
     else if (ch >= 32 && ch < 127) insert_char_editor(ed, (char)ch);
 }
+
 void handle_normal(Editor* ed, Mode* mode, int ch){
     if (isdigit(ch)){
         ed->multiplier = (ed->multiplier * 10) + (ch - '0');
@@ -142,8 +152,8 @@ void handle_normal(Editor* ed, Mode* mode, int ch){
 
         if (first == 'c'){
             switch (ch){
-                case 'l': delete_line(ed);
-                case 'w': delete_word(ed);
+                case 'l': delete_line(ed); break;
+                case 'w': delete_word(ed); break;
             }
         }
         ed->multiplier = 0;
@@ -167,14 +177,26 @@ void handle_normal(Editor* ed, Mode* mode, int ch){
         case 's': move_to_start_curr_word(ed); break;
         case 'S': move_to_end_prev_word(ed); break;
         case 'c': ed->pending_key = ch; return;
+        case ':': { *mode = COMMAND; ed->cmd = 0; return; }
     }
     ed->multiplier = 0;
 }
+
 void handle_replace(Editor* ed, Mode* mode, int ch){
     if (ch >= 32 && ch <= 126){
         replace(ed, (char)ch);
         *mode = NORMAL;
     } else *mode = NORMAL;
+}
+
+void handle_command(Editor* ed, Mode* mode, int ch){
+    if (ch == 'w' || ch == 'q') ed->cmd = ch;
+    else if (ch == '\n' && ed->cmd == 'w') save_to_file(ed->gb, ed->filename);
+    else if (ch == '\n' && ed->cmd == 'q') ed->quit = 1;
+    if (ch == '\n' || ch == 27){
+        *mode = NORMAL;
+        ed->cmd = 0;
+    }
 }
 
 void handle_key(Editor* ed, Mode* mode, int ch){
@@ -183,6 +205,8 @@ void handle_key(Editor* ed, Mode* mode, int ch){
         handle_insert(ed, mode, ch);
     } else if (*mode == REPLACE){
         handle_replace(ed, mode, ch);
+    } else if (*mode == COMMAND){
+        handle_command(ed, mode, ch);
     } else {
         handle_normal(ed, mode, ch);
     }

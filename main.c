@@ -5,10 +5,8 @@
 #include "gapbuffer.h"
 
 // To Do 
-// Multiple character actions [x]
-// Delete word action [ ]
-// Syntax Highlighting [ ]
 // Command Line [ ]
+// Syntax Highlighting [ ]
 // Delete key [ ]
 // Visual Mode [ ]
 
@@ -29,6 +27,7 @@ int main(int argc, char** argv){
     ed->gb = gb;
     ed->cursor = 0;
     ed->top_row = 0;
+    ed->filename = argv[1];
     Mode mode = NORMAL;
 
     initscr(); raw(); noecho(); keypad(stdscr, TRUE); set_escdelay(25);
@@ -42,7 +41,7 @@ int main(int argc, char** argv){
         exit(1);
     }
 
-    while(1){
+    while(!ed->quit){
         int rows, cols;
         getmaxyx(stdscr, rows, cols);
         scroll_to_cursor(ed, rows - 1);
@@ -50,12 +49,9 @@ int main(int argc, char** argv){
         erase();
         render_line_numbers(ed);
         render_status_bar(ed, mode, argv[1]); 
+        render_command_line(ed, &mode);
         render_buffer(ed);
         int ch = getch();
-        if (mode == NORMAL && ch == 'Q'){
-            save_to_file(ed->gb, argv[1]);
-            break;
-        }
         Mode prev = mode;
         handle_key(ed, &mode, ch);
         if (mode != prev) set_cursor_shape(mode);

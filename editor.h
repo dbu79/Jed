@@ -11,6 +11,9 @@ typedef struct {
     size_t multiplier;
     int top_row; 
     int pending_key;
+    int quit;
+    const char* filename;
+    char cmd;
 } Editor; 
 
 typedef enum { WHITESPACE, LETTER, OTHER } CharType;
