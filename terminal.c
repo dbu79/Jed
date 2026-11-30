@@ -36,7 +36,7 @@ void render_buffer(Editor* ed){
         if (c == '\n'){
             y++;
             x = OFFSET;
-            if (y - ed->top_row >= rows - 1) break;
+            if (y - ed->top_row >= rows - 2) break;
         } else if (x < cols){
             mvaddch(y - ed->top_row, x, c);
             x++;
@@ -48,24 +48,24 @@ void render_buffer(Editor* ed){
     move(cy, cx);
 }
 
-void render_status_bar(Editor* ed, Mode mode, char* filename){
+void render_status_bar(Editor* ed, Mode* mode){
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
     
     init_colors();
 
-    mvhline(rows - 1, 0, ' ', cols);
+    mvhline(rows - 2, 0, ' ', cols);
 
     attron(COLOR_PAIR(2));
-    mvprintw(rows - 1, 1, "%s", mode == INSERT ? "-- INSERT --" : "-- NORMAL --");
+    mvprintw(rows - 2, 1, "%s", *mode == INSERT ? "-- INSERT --" : *mode == COMMAND ? "-- COMMAND --" : "-- NORMAL --");
     attroff(COLOR_PAIR(2));
 
     int cy, cx;
     get_screen_position(ed, &cy, &cx);
-    mvprintw(rows - 1, 16, "[ %d : %d ]", cx, cy);
+    mvprintw(rows - 2, 16, "[ %d : %d ]", cx, cy);
 
-    int len = strlen(filename);
-    mvprintw(rows - 1, cols - len - 1, "%s", filename);
+    int len = strlen(ed->filename);
+    mvprintw(rows - 2, cols - len - 1, "%s", ed->filename);
 }
 
 void render_line_numbers(Editor* ed){
@@ -102,7 +102,7 @@ void render_command_line(Editor* ed, Mode* mode){
     if (*mode != COMMAND) return;
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
-    mvaddch(rows - 2, 1, ':');
+    mvaddch(rows - 1, 1, ':');
     if (ed->cmd) addch(ed->cmd);
 }
 
@@ -144,7 +144,6 @@ void handle_normal(Editor* ed, Mode* mode, int ch){
         ed->multiplier = (ed->multiplier * 10) + (ch - '0');
         return;
     }
-    if (ch == 127) delete_(ed);
     
     if (ed->pending_key){
         int first = ed->pending_key;
@@ -154,6 +153,7 @@ void handle_normal(Editor* ed, Mode* mode, int ch){
             switch (ch){
                 case 'l': delete_line(ed); break;
                 case 'w': delete_word(ed); break;
+                case 'c': delete_(ed);
             }
         }
         ed->multiplier = 0;

@@ -6,7 +6,7 @@
 typedef enum { NORMAL, INSERT, REPLACE, VISUAL, COMMAND } Mode;
 
 void render_buffer(Editor* ed);
-void render_status_bar(Editor* ed, Mode mode, char* filename);
+void render_status_bar(Editor* ed, Mode* mode);
 void render_line_numbers(Editor* ed);
 void render_command_line(Editor* ed, Mode* mode);
 
