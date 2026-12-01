@@ -19,6 +19,7 @@ static int digits(int n){
 }
 
 void render_buffer(Editor* ed){
+    bkgd(COLOR_PAIR(1));
     move(0, 0);
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
@@ -49,6 +50,7 @@ void render_buffer(Editor* ed){
 }
 
 void render_status_bar(Editor* ed, Mode* mode){
+    bkgd(COLOR_PAIR(1));
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
     
@@ -69,32 +71,31 @@ void render_status_bar(Editor* ed, Mode* mode){
 }
 
 void render_line_numbers(Editor* ed){
+    bkgd(COLOR_PAIR(1));
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
-    int max_rows = rows - 2; 
+    int max_rows = rows - 2;
 
     int count = 1;
-    for (size_t i = 0; i < ed->gb->text_size; i++){
-        if (get_char(ed->gb, i) == '\n'){
-            count++;
-        }
-    }
+    for (size_t i = 0; i < ed->gb->text_size; i++)
+        if (get_char(ed->gb, i) == '\n') count++;
 
     int offset = digits(count) + 1;
     int cur_line = get_cursor_line(ed);
 
-    attron(A_DIM);
-    for (int r = 0; r < cur_line && r < max_rows; r++)
-        mvprintw(r, 0, "%*d ", offset, cur_line - r);
+    for (int r = 0; r < max_rows; r++){
+        int line = r + ed->top_row;
+        if (line >= count) break;
 
-    for (int r = cur_line + 1; r < count && r < max_rows; r++)
-        mvprintw(r, 0, "%*d ", offset, r - cur_line);
-    attroff(A_DIM);
-
-    if (cur_line < max_rows) {
-        attron(A_BOLD);
-        mvprintw(cur_line, 0, "%*d ", offset, cur_line + 1);
-        attroff(A_BOLD);
+        if (line == cur_line){
+            attron(A_BOLD);
+            mvprintw(r, 0, "%*d ", offset, line + 1);
+            attroff(A_BOLD);
+        } else {
+            attron(A_DIM);
+            mvprintw(r, 0, "%*d ", offset, abs(line - cur_line));
+            attroff(A_DIM);
+        }
     }
 }
 
