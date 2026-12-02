@@ -1,8 +1,11 @@
-`___` is a vim-inspired modal text editor written in C and ncurses. 
+`___` is a vim-inspired modal text editor written in C.  
 
 | Key | Action |
 | --- | --- |
 | `a/i` | insert before/after | 
+| `r` | replace mode |
+| `v` | visual mode |
+| `:` | command line |
 | `d/k` | left/right |
 | `f/j` | down/up |
 | `D/K` | line start / line end | 
@@ -12,3 +15,4 @@
 | `S` | end of previous word | 
 | `cl` | delete line | 
 | `cw` | delete word | 
+| `cc` | delete char | 

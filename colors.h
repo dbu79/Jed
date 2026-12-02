@@ -9,7 +9,7 @@ typedef enum {
     GOLD,   
     GREY,   
     DIM,    
-    LINE,   
+    HIGHLIGHT,   
     COMMENT,
 } Color;
 

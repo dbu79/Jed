@@ -18,13 +18,20 @@ static int digits(int n){
     return d;
 }
 
-void render_buffer(Editor* ed){
+void render_buffer(Editor* ed, Mode* mode){
     bkgd(COLOR_PAIR(1));
     move(0, 0);
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
     int y = 0, x = OFFSET; // Draw position
     int cy = 0, cx = OFFSET; // Cursor position
+
+    size_t start = 0, end = 0; 
+    int visual = (*mode == VISUAL);
+    if (visual){
+        start = ed->anchor < ed->cursor ? ed->anchor : ed->cursor;
+        end = ed->anchor < ed->cursor ? ed->cursor : ed->anchor;
+    }
 
     for (size_t i = 0; i <= ed->gb->text_size; i++){
         if (i == ed->cursor){
@@ -34,16 +41,23 @@ void render_buffer(Editor* ed){
         }
         if (i == ed->gb->text_size) break;
         char c = get_char(ed->gb, i);
+
+        int selected = visual && i >= start && i <= end;
+        if (selected) attron(COLOR_PAIR(4));
         if (c == '\n'){
+            if (selected && x < cols) mvaddch(y - ed->top_row, x, ' ');
             y++;
             x = OFFSET;
+            if (selected) attroff(COLOR_PAIR(4));
             if (y - ed->top_row >= rows - 2) break;
         } else if (x < cols){
             mvaddch(y - ed->top_row, x, c);
             x++;
+            if (selected) attroff(COLOR_PAIR(4));
         } else if (y >= ed->top_row){}
         else {
             x++;
+            if (selected) attroff(COLOR_PAIR(4));
         }
     }
     move(cy, cx);
@@ -59,7 +73,11 @@ void render_status_bar(Editor* ed, Mode* mode){
     mvhline(rows - 2, 0, ' ', cols);
 
     attron(COLOR_PAIR(2));
-    mvprintw(rows - 2, 1, "%s", *mode == INSERT ? "-- INSERT --" : *mode == COMMAND ? "-- COMMAND --" : "-- NORMAL --");
+    mvprintw(rows - 2, 1, "%s", 
+            *mode == INSERT ? "-- INSERT --" 
+            : *mode == COMMAND ? "-- COMMAND --" 
+            : *mode == VISUAL ? "-- VISUAL --"  
+            : "-- NORMAL --");
     attroff(COLOR_PAIR(2));
 
     int cy, cx;
@@ -165,6 +183,7 @@ void handle_normal(Editor* ed, Mode* mode, int ch){
         case 'i': *mode = INSERT; break;
         case 'a': *mode = INSERT; move_right(ed); break;
         case 'r': *mode = REPLACE; break;
+        case 'v': *mode = VISUAL; ed->anchor = ed->cursor; break;
         case 'd': move_left(ed); break;
         case 'j': move_up(ed); break;
         case 'f': move_down(ed); break;
@@ -200,6 +219,38 @@ void handle_command(Editor* ed, Mode* mode, int ch){
     }
 }
 
+void handle_visual(Editor* ed, Mode* mode, int ch){
+    if (ch == 27) { *mode = NORMAL; return; }
+    if (isdigit(ch)){
+        ed->multiplier = (ed->multiplier * 10) + (ch - '0');
+        return;
+    }
+    switch(ch){
+        case 'd': move_left(ed); break;
+        case 'j': move_up(ed); break;
+        case 'f': move_down(ed); break;
+        case 'k': move_right(ed); break;
+        case 'K': move_to_line_end(ed); break;
+        case 'D': move_to_line_start(ed); break;
+        case 'J': move_to_file_start(ed); break;
+        case 'F': move_to_file_end(ed); break;
+        case 'l': move_to_start_next_word(ed); break;
+        case 'L': move_to_end_curr_word(ed); break;
+        case 's': move_to_start_curr_word(ed); break;
+        case 'S': move_to_end_prev_word(ed); break;
+        case 'c': {
+            size_t start = ed->anchor < ed->cursor ? ed->anchor : ed->cursor;
+            size_t end = ed->anchor < ed->cursor ? ed->cursor : ed->anchor;
+            delete_range(ed->gb, start, end + 1);
+            ed->cursor = start;
+            *mode = NORMAL;
+            break;
+            }
+    }
+    ed->multiplier = 0; 
+    
+}
+
 void handle_key(Editor* ed, Mode* mode, int ch){
     size_t multiplier = 0; 
     if (*mode == INSERT){
@@ -208,6 +259,8 @@ void handle_key(Editor* ed, Mode* mode, int ch){
         handle_replace(ed, mode, ch);
     } else if (*mode == COMMAND){
         handle_command(ed, mode, ch);
+    } else if (*mode == VISUAL){
+        handle_visual(ed, mode, ch);
     } else {
         handle_normal(ed, mode, ch);
     }

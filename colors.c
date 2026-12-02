@@ -12,10 +12,11 @@ void init_colors(void){
     init_color(GOLD,     851,  729,  451);
     init_color(GREY,     467,  467,  467);
     init_color(DIM,       278,  278,  278);
-    init_color(LINE,      153,  153,  153);
+    init_color(HIGHLIGHT,      153,  153,  153);
     init_color(COMMENT,   314,  345,  365);
 
     init_pair(1, WHITE, BG);
     init_pair(2, GOLD, BG);
     init_pair(3, WHITE, GREY);
+    init_pair(4, WHITE, HIGHLIGHT);
 }

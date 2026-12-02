@@ -14,6 +14,7 @@ typedef struct {
     int quit;
     const char* filename;
     char cmd;
+    size_t anchor; 
 } Editor; 
 
 typedef enum { WHITESPACE, LETTER, OTHER } CharType;

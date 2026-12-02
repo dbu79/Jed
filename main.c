@@ -5,9 +5,7 @@
 #include "gapbuffer.h"
 
 // To Do 
-// Command Line [ ]
 // Syntax Highlighting [ ]
-// Delete key [ ]
 // Visual Mode [ ]
 
 int main(int argc, char** argv){
@@ -44,13 +42,12 @@ int main(int argc, char** argv){
     while(!ed->quit){
         int rows, cols;
         getmaxyx(stdscr, rows, cols);
-        scroll_to_cursor(ed, rows - 1);
-        bkgd(COLOR_PAIR(1));
+        scroll_to_cursor(ed, rows - 2);
         erase();
         render_line_numbers(ed);
-        render_status_bar(ed, mode, argv[1]); 
+        render_status_bar(ed, &mode); 
         render_command_line(ed, &mode);
-        render_buffer(ed);
+        render_buffer(ed, &mode);
         int ch = getch();
         Mode prev = mode;
         handle_key(ed, &mode, ch);
