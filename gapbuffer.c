@@ -104,6 +104,7 @@ int delete_char(GapBuffer* gb, size_t location){
 }
 
 int delete_range(GapBuffer* gb, size_t start, size_t end){
+    if (end > gb->text_size) end = gb->text_size;
     if (end <= start) return 0;
 
     move_gap_to(gb, start);

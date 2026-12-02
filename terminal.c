@@ -45,7 +45,6 @@ void render_buffer(Editor* ed, Mode* mode){
         int selected = visual && i >= start && i <= end;
         if (selected) attron(COLOR_PAIR(4));
         if (c == '\n'){
-            if (selected && x < cols) mvaddch(y - ed->top_row, x, ' ');
             y++;
             x = OFFSET;
             if (selected) attroff(COLOR_PAIR(4));
@@ -265,14 +264,12 @@ void handle_key(Editor* ed, Mode* mode, int ch){
         handle_normal(ed, mode, ch);
     }
 
-    if (*mode == NORMAL){
-        if (get_char(ed->gb, ed->cursor) == '\n'){
-            ed->cursor--;
-        }
-        if (get_char(ed->gb, ed->cursor) == EOF){
-            ed->cursor--;
-        }
+if (*mode == NORMAL){
+    if (ed->cursor > 0 && (get_char(ed->gb, ed->cursor) == '\n' ||
+                           get_char(ed->gb, ed->cursor) == EOF)){
+        ed->cursor--;
     }
+}
 }
 
 void set_cursor_shape(Mode mode){
