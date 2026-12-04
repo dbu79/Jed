@@ -5,14 +5,13 @@
 #include "gapbuffer.h"
 
 typedef enum {
-    TOKEN_DEFAULT,
+    TOKEN_IDENTIFIER,
     TOKEN_KEYWORD,
     TOKEN_TYPE,
     TOKEN_STRING,
     TOKEN_NUMBER,
     TOKEN_COMMENT,
     TOKEN_OPERATOR,
-    TOKEN_FUNCTION
 } TokenType;
 
 typedef struct {

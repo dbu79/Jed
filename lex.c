@@ -7,8 +7,8 @@ static const char* keywords[] = {
     "auto",    "break",  "case",     "const",    "continue",
     "default", "do",     "else",     "enum",     "extern",
     "for",     "goto",   "if",       "register", "return",
-    "signed",  "sizeof", "static",   "struct",   "switch",
-    "typedef", "union",  "unsigned", "volatile", "while",
+    "sizeof", "static",   "struct",   "switch", "typedef", 
+    "union", "volatile", "while",
 };
 
 static const char* types[] = {
@@ -18,36 +18,93 @@ static const char* types[] = {
 
 static int in_list(const char* word, const char** list, size_t n){
     for (size_t i = 0; i < n; i++){
-        if (strcmp(word, list[i])) return 1;
+        if (strcmp(word, list[i]) == 0) return 1;
     }
     return 0;
 }
 
+#define LEN(a) (sizeof(a)/sizeof(a)[0])
+
 static TokenType classify(GapBuffer* gb, size_t start, size_t len){
     char word[16];
 
-    if (len >= sizeof word) return TOKEN_DEFAULT;
+    if (len >= sizeof word) return TOKEN_IDENTIFIER;
     for (size_t i = 0; i < len; i++){
         word[i] = get_char(gb, i + start);
     }
     word[len] = '\0';
-    if (in_list(word, keywords, len)) return TOKEN_KEYWORD;
-    if (in_list(word, types, len)) return TOKEN_TYPE;
-    return TOKEN_DEFAULT;
+    if (in_list(word, keywords, LEN(keywords))) return TOKEN_KEYWORD;
+    if (in_list(word, types, LEN(keywords))) return TOKEN_TYPE;
+    return TOKEN_IDENTIFIER;
+}
+
+static int is_operator(char c){
+     if (c == '+'
+      || c == '-'
+      || c == '*'
+      || c == '/'
+      || c == '>'
+      || c == '<'
+      || c == '='
+      || c == '?'
+      || c == '&'
+      || c == '!'
+      || c == '%'
+      || c == '^'
+      || c == '|'
+     ) return 1; 
+     
+     return 0;
 }
 
 void lex(GapBuffer* gb, TokenArray* tokens){
     size_t i = 0;
-    while (i < gb->text_size){
+    size_t n = gb->text_size;
+    while (i < n){
         char c = get_char(gb, i);
+        size_t start = i;
+        
+        // Identifier, keyword, and type
+        if (isalpha((unsigned char)c) || c == '_'){
+            while (i < n && (isalnum((unsigned char)get_char(gb, i)) || get_char(gb, i) == '_')) i++;
+            if (i > n) i = n;
+            Token t = { start, i - start, classify(gb, start, i - start) };
+            da_append(tokens, t);
+        } 
+        
+        // Comment 
+        else if (c == '/' && i+1 < n && get_char(gb, i + 1) == '/'){
+            while (i < n && (get_char(gb, i) != '\n')) i++;
+            Token t = { start, i - start, TOKEN_COMMENT };
+            da_append(tokens, t);
+        }
 
-        if (isalpha(c) || c == '_'){
-            size_t start = i;
-            while (i < gb->text_size && (isalnum(get_char(gb, i)) || get_char(gb, i) == '_')){
+        // String (and function)
+        else if (c == '"'){
+            i++;
+            while (i < n && (get_char(gb, i) != '"')) i++;
+            if (i < n && get_char(gb, i) == '"') i++;
+            if (i > n) i = n;
+            Token t = { start, i - start, TOKEN_STRING };
+            da_append(tokens, t);
+        }
+        
+        // Number
+        else if (isdigit((unsigned char)c)){
+            while (i < n && (isalnum((unsigned char)get_char(gb, i))) || get_char(gb, i) == '.'){
                 i++;
-                Token t = { start, i - start, classify(gb, start, i - start) };
-                da_append(tokens, t);
-            }  
-        } else i++;
+            }
+            Token t = { start, i - start, TOKEN_NUMBER };
+            da_append(tokens, t);
+
+        }
+
+        // Operator
+        else if (is_operator(c)){
+            Token t = { start, i, TOKEN_OPERATOR };
+            da_append(tokens, t);
+        }
+        else i++;
     }
 }
+
