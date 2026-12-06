@@ -3,6 +3,8 @@
 #include "editor.h"
 #include "terminal.h"
 #include "gapbuffer.h"
+#include <string.h>
+#include <stdio.h>
 
 // To Do 
 // Syntax Highlighting [ ]
@@ -25,6 +27,7 @@ int main(int argc, char** argv){
     ed->cursor = 0;
     ed->top_row = 0;
     ed->filename = argv[1];
+    const char* extension = strrchr(ed->filename, '.');
     Mode mode = NORMAL;
 
     initscr(); raw(); noecho(); keypad(stdscr, TRUE); set_escdelay(25);
@@ -46,7 +49,7 @@ int main(int argc, char** argv){
         render_line_numbers(ed);
         render_status_bar(ed, &mode); 
         render_command_line(ed, &mode);
-        render_buffer(ed, &mode);
+        (extension != NULL && strcmp(extension, ".c") == 0) ? render_buffer_in_c(ed, &mode) : render_buffer(ed, &mode);
         int ch = getch();
         Mode prev = mode;
         handle_key(ed, &mode, ch);

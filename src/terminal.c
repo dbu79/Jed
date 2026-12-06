@@ -4,6 +4,7 @@
 #include "editor.h"
 #include "file.h"
 #include "colors.h"
+#include "lex.h"
 #include <string.h>
 #include <ctype.h>
 
@@ -62,8 +63,57 @@ void render_buffer(Editor* ed, Mode* mode){
     move(cy, cx);
 }
 
+void render_buffer_in_c(Editor* ed, Mode* mode){
+    move(0, 0);
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);
+    int y = 0, x = OFFSET; // Draw position
+    int cy = 0, cx = OFFSET; // Cursor position
+
+    TokenArray* tk = ed->tokens;
+    size_t t = 0;
+
+    size_t start = 0, end = 0; 
+    int visual = (*mode == VISUAL);
+    if (visual){
+        start = ed->anchor < ed->cursor ? ed->anchor : ed->cursor;
+        end = ed->anchor < ed->cursor ? ed->cursor : ed->anchor;
+    }
+
+    for (size_t i = 0; i <= ed->gb->text_size; i++){
+        if (i == ed->cursor){
+            cy = y - ed->top_row;
+            cx = x;
+            if (cx >= cols) cx = cols - 1;
+        }
+        if (i == ed->gb->text_size) break;
+
+        while (t < tk->count && i >= tk->tokens[t].start + tk->tokens[t].length) t++;
+
+        char c = get_char(ed->gb, i);
+
+        if (c == '\n'){
+            y++;
+            x = OFFSET;
+            if (y - ed->top_row >= rows - 2) break;
+            continue;
+        }
+
+        if (y >= ed->top_row && x < cols){
+            int pair = 1;
+            if (t < tk->count && i >= tk->tokens[t].start)
+                pair = get_token_color(tk->tokens[t].type);
+            if (visual && i >= start && i <= end)
+                pair = 7;            
+
+            mvaddch(y - ed->top_row, x, (chtype)c | COLOR_PAIR(pair));
+        }
+        x++;
+    }
+    move(cy, cx);
+}
+
 void render_status_bar(Editor* ed, Mode* mode){
-    bkgd(COLOR_PAIR(1));
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
     
@@ -88,7 +138,6 @@ void render_status_bar(Editor* ed, Mode* mode){
 }
 
 void render_line_numbers(Editor* ed){
-    bkgd(COLOR_PAIR(1));
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
     int max_rows = rows - 2;

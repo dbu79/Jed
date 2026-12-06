@@ -3,6 +3,7 @@
 
 #include "stdlib.h"
 #include "gapbuffer.h"
+#include "lex.h"
 
 typedef struct {
     GapBuffer* gb;
@@ -15,6 +16,7 @@ typedef struct {
     const char* filename;
     char cmd;
     size_t anchor; 
+    TokenArray* tokens;
 } Editor; 
 
 typedef enum { WHITESPACE, LETTER, OTHER } CharType;

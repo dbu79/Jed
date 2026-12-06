@@ -34,7 +34,7 @@ static TokenType classify(GapBuffer* gb, size_t start, size_t len){
     }
     word[len] = '\0';
     if (in_list(word, keywords, LEN(keywords))) return TOKEN_KEYWORD;
-    if (in_list(word, types, LEN(keywords))) return TOKEN_TYPE;
+    if (in_list(word, types, LEN(types))) return TOKEN_TYPE;
     return TOKEN_IDENTIFIER;
 }
 
@@ -67,10 +67,18 @@ void lex(GapBuffer* gb, TokenArray* tokens){
         // Identifier, keyword, and type
         if (isalpha((unsigned char)c) || c == '_'){
             while (i < n && (isalnum((unsigned char)get_char(gb, i)) || get_char(gb, i) == '_')) i++;
-            if (i > n) i = n;
-            Token t = { start, i - start, classify(gb, start, i - start) };
+
+            TokenType type = classify(gb, start, i - start);
+
+            if (type == TOKEN_IDENTIFIER){
+                size_t j = i;
+                while (j < n && (get_char(gb, j) == ' ' || get_char(gb, j) == '\t')) j++;
+                if (j < n && get_char(gb, j) == '(') type = TOKEN_FUNCTION;
+            }
+
+            Token t = { start, i - start, type };
             da_append(tokens, t);
-        } 
+        }
         
         // Comment 
         else if (c == '/' && i+1 < n && get_char(gb, i + 1) == '/'){
@@ -79,7 +87,7 @@ void lex(GapBuffer* gb, TokenArray* tokens){
             da_append(tokens, t);
         }
 
-        // String (and function)
+        // String 
         else if (c == '"'){
             i++;
             while (i < n && (get_char(gb, i) != '"')) i++;
@@ -91,7 +99,7 @@ void lex(GapBuffer* gb, TokenArray* tokens){
         
         // Number
         else if (isdigit((unsigned char)c)){
-            while (i < n && (isalnum((unsigned char)get_char(gb, i))) || get_char(gb, i) == '.'){
+            while (i < n && (isalnum((unsigned char)get_char(gb, i)) || get_char(gb, i) == '.')){
                 i++;
             }
             Token t = { start, i - start, TOKEN_NUMBER };
@@ -101,10 +109,23 @@ void lex(GapBuffer* gb, TokenArray* tokens){
 
         // Operator
         else if (is_operator(c)){
-            Token t = { start, i, TOKEN_OPERATOR };
+            Token t = { start, 1, TOKEN_OPERATOR };
             da_append(tokens, t);
         }
         else i++;
     }
 }
 
+int get_token_color(TokenType type){
+    switch (type){
+        case TOKEN_IDENTIFIER: return 1;
+        case TOKEN_KEYWORD:    return 3;
+        case TOKEN_TYPE:       return 6;
+        case TOKEN_STRING:     return 4;
+        case TOKEN_NUMBER:     return 2;
+        case TOKEN_COMMENT:    return 5;
+        case TOKEN_OPERATOR:   return 3;
+        case TOKEN_FUNCTION:   return 4;
+        default:               return 1;
+    }
+}
