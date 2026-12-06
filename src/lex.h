@@ -12,6 +12,7 @@ typedef enum {
     TOKEN_NUMBER,
     TOKEN_COMMENT,
     TOKEN_OPERATOR,
+    TOKEN_FUNCTION
 } TokenType;
 
 typedef struct {
@@ -38,6 +39,6 @@ typedef struct {
 
 void lex(GapBuffer* gb, TokenArray* tokens);
 void free_lex(TokenArray* tokens);
-int get_token_color(TokenType token);
+int get_token_color(TokenType type);
 
 #endif // !LEXER_H
