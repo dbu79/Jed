@@ -1,3 +1,10 @@
-main: main.c
-	gcc -o main main.c editor.c file.c terminal.c gapbuffer.c colors.c -lncurses
+CC = gcc
+SRC = $(wildcard src/*.c)
 
+main: $(SRC)
+	$(CC) -o main $(SRC) -lncurses
+
+clean:
+	rm -f main
+
+.PHONY: clean
