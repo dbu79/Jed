@@ -118,6 +118,11 @@ void lex(GapBuffer* gb, TokenArray* tokens){
     }
 }
 
+void free_lex(TokenArray* token_array){
+    free(token_array->tokens);
+    free(token_array);
+}
+
 int get_token_color(TokenType type){
     switch (type){
         case TOKEN_IDENTIFIER: return 1;

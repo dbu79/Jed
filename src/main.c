@@ -62,6 +62,7 @@ int main(int argc, char** argv){
     
     free_buffer(ed->gb);
     free(ed);
+    free_lex(ed->tokens);
     endwin();
     return 0;
 }

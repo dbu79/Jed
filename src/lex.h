@@ -37,8 +37,8 @@ typedef struct {
         xs->tokens[xs->count++] = x;\
     } while(0)
 
-void lex(GapBuffer* gb, TokenArray* tokens);
-void free_lex(TokenArray* tokens);
+void lex(GapBuffer* gb, TokenArray* token_array);
+void free_lex(TokenArray* token_array);
 int get_token_color(TokenType type);
 
 #endif // !LEXER_H
