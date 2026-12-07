@@ -122,7 +122,7 @@ int get_token_color(TokenType type){
     switch (type){
         case TOKEN_IDENTIFIER: return 1;
         case TOKEN_KEYWORD:    return 3;
-        case TOKEN_TYPE:       return 6;
+        case TOKEN_TYPE:       return 3;
         case TOKEN_STRING:     return 4;
         case TOKEN_NUMBER:     return 2;
         case TOKEN_COMMENT:    return 5;

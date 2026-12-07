@@ -10,8 +10,8 @@ void init_colors(void){
     init_color(FG, 690, 690, 690);
     init_color(WHITE, 1000, 1000, 1000);
     init_color(GOLD, 851, 729, 451);
-    init_color(GREY, 467, 467, 467); // Keywords/Types/Operators
-    init_color(DIM, 278, 278, 278);
+    init_color(GREY, 467, 467, 467); 
+    init_color(DIM, 300, 300, 300);
     init_color(HIGHLIGHT, 153, 153, 153);
     init_color(COMMENT, 314, 345, 365);
 
