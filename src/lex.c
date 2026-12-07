@@ -58,6 +58,7 @@ static int is_operator(char c){
 }
 
 void lex(GapBuffer* gb, TokenArray* tokens){
+    tokens->count = 0;
     size_t i = 0;
     size_t n = gb->text_size;
     while (i < n){
@@ -111,6 +112,7 @@ void lex(GapBuffer* gb, TokenArray* tokens){
         else if (is_operator(c)){
             Token t = { start, 1, TOKEN_OPERATOR };
             da_append(tokens, t);
+            i++;
         }
         else i++;
     }
