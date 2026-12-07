@@ -7,7 +7,6 @@
 #include <stdio.h>
 
 // To Do 
-// Syntax Highlighting [ ]
 
 int main(int argc, char** argv){
     if (argc < 2){

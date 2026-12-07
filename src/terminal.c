@@ -315,7 +315,7 @@ void handle_key(Editor* ed, Mode* mode, int ch){
 
 if (*mode == NORMAL){
     if (ed->cursor > 0 && (get_char(ed->gb, ed->cursor) == '\n' ||
-                           get_char(ed->gb, ed->cursor) == EOF)){
+                           get_char(ed->gb, ed->cursor) == EOF) && get_char(ed->gb, ed->cursor - 1) != '\n'){
         ed->cursor--;
     }
 }
