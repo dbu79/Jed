@@ -192,13 +192,17 @@ void handle_insert(Editor* ed, Mode* mode, int ch){
     if (ch == 27) *mode = NORMAL;
     else if (ch == '\t'){
         for (int i = 0; i < 4; i++){
-            insert_char_editor(ed, ' ');
+            insert_char_editor(ed, '\t');
         }
     } 
     else if (ch == KEY_BACKSPACE) backspace(ed);
     else if (ch == 127) delete_(ed);
-    else if (ch == KEY_ENTER || ch == '\n') insert_char_editor(ed, '\n');
-    else if (ch == '\t') insert_char_editor(ed, '\t');
+    else if (ch == KEY_ENTER || ch == '\n'){
+        if (get_char(ed->gb, ed->cursor + 1) == '\t'){
+            insert_char_editor(ed, '\n');
+            for (int i = 0; i < 4; i++) insert_char_editor(ed, '\t');
+        } else insert_char_editor(ed, '\n');
+    } else if (ch == '\t') insert_char_editor(ed, '\t');
     else if (ch == KEY_UP) move_up(ed);
     else if (ch == KEY_DOWN) move_down(ed);
     else if (ch == KEY_LEFT) move_left(ed);
