@@ -1,10 +1,10 @@
 CC = gcc
 SRC = $(wildcard src/*.c)
 
-main: $(SRC)
-	$(CC) -o main $(SRC) -lncurses
+jed: $(SRC)
+	$(CC) -o jed $(SRC) -lncurses
 
 clean:
-	rm -f main
+	rm -f jed
 
 .PHONY: clean

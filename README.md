@@ -1,4 +1,6 @@
-`___` is a vim-inspired modal text editor written in C.  
+Jed is a vim-inspired modal text editor written in C.  
+
+Uses a gap buffer for O(1) insertion and deletion.
 
 | Key | Action |
 | --- | --- |
@@ -16,3 +18,10 @@
 | `cl` | delete line | 
 | `cw` | delete word | 
 | `cc` | delete char | 
+
+### Usage 
+```
+git clone
+make 
+./jed filename
+```
