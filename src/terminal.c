@@ -1,7 +1,7 @@
 #include <ncurses.h>
 #include <stdio.h>
 #include "terminal.h"
-#include "editor.h"
+#include "buffer.h"
 #include "file.h"
 #include "colors.h"
 #include "lex.h"
@@ -19,7 +19,7 @@ static int digits(int n){
     return d;
 }
 
-void render_buffer(Editor* ed, Mode* mode){
+void render_buffer(Buffer* buf, Mode* mode){
     bkgd(COLOR_PAIR(1));
     move(0, 0);
     int rows, cols;
@@ -30,18 +30,18 @@ void render_buffer(Editor* ed, Mode* mode){
     size_t start = 0, end = 0; 
     int visual = (*mode == VISUAL);
     if (visual){
-        start = ed->anchor < ed->cursor ? ed->anchor : ed->cursor;
-        end = ed->anchor < ed->cursor ? ed->cursor : ed->anchor;
+        start = buf->anchor < buf->cursor ? buf->anchor : buf->cursor;
+        end = buf->anchor < buf->cursor ? buf->cursor : buf->anchor;
     }
 
-    for (size_t i = 0; i <= ed->gb->text_size; i++){
-        if (i == ed->cursor){
-            cy = y - ed->top_row;
+    for (size_t i = 0; i <= buf->gb->text_size; i++){
+        if (i == buf->cursor){
+            cy = y - buf->top_row;
             cx = x;
             if (cx >= cols) cx = cols - 1;
         }
-        if (i == ed->gb->text_size) break;
-        char c = get_char(ed->gb, i);
+        if (i == buf->gb->text_size) break;
+        char c = get_char(buf->gb, i);
 
         int selected = visual && i >= start && i <= end;
         if (selected) attron(COLOR_PAIR(4));
@@ -49,12 +49,12 @@ void render_buffer(Editor* ed, Mode* mode){
             y++;
             x = OFFSET;
             if (selected) attroff(COLOR_PAIR(4));
-            if (y - ed->top_row >= rows - 2) break;
+            if (y - buf->top_row >= rows - 2) break;
         } else if (x < cols){
-            mvaddch(y - ed->top_row, x, c);
+            mvaddch(y - buf->top_row, x, c);
             x++;
             if (selected) attroff(COLOR_PAIR(4));
-        } else if (y >= ed->top_row){}
+        } else if (y >= buf->top_row){}
         else {
             x++;
             if (selected) attroff(COLOR_PAIR(4));
@@ -63,57 +63,57 @@ void render_buffer(Editor* ed, Mode* mode){
     move(cy, cx);
 }
 
-void render_buffer_in_c(Editor* ed, Mode* mode){
+void render_buffer_in_c(Buffer* buf, Mode* mode){
     move(0, 0);
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
     int y = 0, x = OFFSET; // Draw position
     int cy = 0, cx = OFFSET; // Cursor position
 
-    TokenArray* tk = ed->tokens;
+    TokenArray* tk = buf->tokens;
     size_t t = 0;
 
     size_t start = 0, end = 0; 
     int visual = (*mode == VISUAL);
     if (visual){
-        start = ed->anchor < ed->cursor ? ed->anchor : ed->cursor;
-        end = ed->anchor < ed->cursor ? ed->cursor : ed->anchor;
+        start = buf->anchor < buf->cursor ? buf->anchor : buf->cursor;
+        end = buf->anchor < buf->cursor ? buf->cursor : buf->anchor;
     }
 
-    for (size_t i = 0; i <= ed->gb->text_size; i++){
-        if (i == ed->cursor){
-            cy = y - ed->top_row;
+    for (size_t i = 0; i <= buf->gb->text_size; i++){
+        if (i == buf->cursor){
+            cy = y - buf->top_row;
             cx = x;
             if (cx >= cols) cx = cols - 1;
         }
-        if (i == ed->gb->text_size) break;
+        if (i == buf->gb->text_size) break;
 
         while (t < tk->count && i >= tk->tokens[t].start + tk->tokens[t].length) t++;
 
-        char c = get_char(ed->gb, i);
+        char c = get_char(buf->gb, i);
 
         if (c == '\n'){
             y++;
             x = OFFSET;
-            if (y - ed->top_row >= rows - 2) break;
+            if (y - buf->top_row >= rows - 2) break;
             continue;
         }
 
-        if (y >= ed->top_row && x < cols){
+        if (y >= buf->top_row && x < cols){
             int pair = 1;
             if (t < tk->count && i >= tk->tokens[t].start)
                 pair = get_token_color(tk->tokens[t].type);
             if (visual && i >= start && i <= end)
                 pair = 7;            
 
-            mvaddch(y - ed->top_row, x, (chtype)c | COLOR_PAIR(pair));
+            mvaddch(y - buf->top_row, x, (chtype)c | COLOR_PAIR(pair));
         }
         x++;
     }
     move(cy, cx);
 }
 
-void render_status_bar(Editor* ed, Mode* mode){
+void render_status_bar(Buffer* buf, Mode* mode){
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
     
@@ -130,27 +130,27 @@ void render_status_bar(Editor* ed, Mode* mode){
     attroff(COLOR_PAIR(2));
 
     int cy, cx;
-    get_screen_position(ed, &cy, &cx);
+    get_screen_position(buf, &cy, &cx);
     mvprintw(rows - 2, 16, "[ %d : %d ]", cx, cy);
 
-    int len = strlen(ed->filename);
-    mvprintw(rows - 2, cols - len - 1, "%s", ed->filename);
+    int len = strlen(buf->filename);
+    mvprintw(rows - 2, cols - len - 1, "%s", buf->filename);
 }
 
-void render_line_numbers(Editor* ed){
+void render_line_numbers(Buffer* buf){
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
     int max_rows = rows - 2;
 
     int count = 1;
-    for (size_t i = 0; i < ed->gb->text_size; i++)
-        if (get_char(ed->gb, i) == '\n') count++;
+    for (size_t i = 0; i < buf->gb->text_size; i++)
+        if (get_char(buf->gb, i) == '\n') count++;
 
     int offset = digits(count) + 1;
-    int cur_line = get_cursor_line(ed);
+    int cur_line = get_cursor_line(buf);
 
     for (int r = 0; r < max_rows; r++){
-        int line = r + ed->top_row;
+        int line = r + buf->top_row;
         if (line >= count) break;
 
         if (line == cur_line){
@@ -165,20 +165,20 @@ void render_line_numbers(Editor* ed){
     }
 }
 
-void render_command_line(Editor* ed, Mode* mode){
+void render_command_line(Buffer* buf, Mode* mode){
     if (*mode != COMMAND) return;
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
     mvaddch(rows - 1, 1, ':');
-    if (ed->cmd) addch(ed->cmd);
+    if (buf->cmd) addch(buf->cmd);
 }
 
-void get_screen_position(Editor* ed, int* y, int* x){
+void get_screen_position(Buffer* buf, int* y, int* x){
     *y = 0;
     *x = 0;
 
-    for (size_t i = 0; i < ed->cursor; i++){
-        char c = get_char(ed->gb, i);
+    for (size_t i = 0; i < buf->cursor; i++){
+        char c = get_char(buf->gb, i);
         if (c == '\n'){
             (*y)++;
             *x = 0;
@@ -188,139 +188,139 @@ void get_screen_position(Editor* ed, int* y, int* x){
     }
 }
 
-void handle_insert(Editor* ed, Mode* mode, int ch){
+void handle_insert(Buffer* buf, Mode* mode, int ch){
     if (ch == 27) *mode = NORMAL;
     else if (ch == '\t'){
         for (int i = 0; i < 4; i++){
-            insert_char_editor(ed, '\t');
+            insert_char_buffer(buf, '\t');
         }
     } 
-    else if (ch == KEY_BACKSPACE) backspace(ed);
-    else if (ch == 127) delete_(ed);
+    else if (ch == KEY_BACKSPACE) backspace(buf);
+    else if (ch == 127) delete_(buf);
     else if (ch == KEY_ENTER || ch == '\n'){
-        if (get_char(ed->gb, ed->cursor + 1) == '\t'){
-            insert_char_editor(ed, '\n');
-            for (int i = 0; i < 4; i++) insert_char_editor(ed, '\t');
-        } else insert_char_editor(ed, '\n');
-    } else if (ch == '\t') insert_char_editor(ed, '\t');
-    else if (ch == KEY_UP) move_up(ed);
-    else if (ch == KEY_DOWN) move_down(ed);
-    else if (ch == KEY_LEFT) move_left(ed);
-    else if (ch == KEY_RIGHT) move_right(ed);
-    else if (ch >= 32 && ch < 127) insert_char_editor(ed, (char)ch);
+        if (get_char(buf->gb, buf->cursor + 1) == '\t'){
+            insert_char_buffer(buf, '\n');
+            for (int i = 0; i < 4; i++) insert_char_buffer(buf, '\t');
+        } else insert_char_buffer(buf, '\n');
+    } else if (ch == '\t') insert_char_buffer(buf, '\t');
+    else if (ch == KEY_UP) move_up(buf);
+    else if (ch == KEY_DOWN) move_down(buf);
+    else if (ch == KEY_LEFT) move_left(buf);
+    else if (ch == KEY_RIGHT) move_right(buf);
+    else if (ch >= 32 && ch < 127) insert_char_buffer(buf, (char)ch);
 }
 
-void handle_normal(Editor* ed, Mode* mode, int ch){
+void handle_normal(Buffer* buf, Mode* mode, int ch){
     if (isdigit(ch)){
-        ed->multiplier = (ed->multiplier * 10) + (ch - '0');
+        buf->multiplier = (buf->multiplier * 10) + (ch - '0');
         return;
     }
     
-    if (ed->pending_key){
-        int first = ed->pending_key;
-        ed->pending_key = 0;
+    if (buf->pending_key){
+        int first = buf->pending_key;
+        buf->pending_key = 0;
 
         if (first == 'c'){
             switch (ch){
-                case 'l': delete_line(ed); break;
-                case 'w': delete_word(ed); break;
-                case 'c': delete_(ed);
+                case 'l': delete_line(buf); break;
+                case 'w': delete_word(buf); break;
+                case 'c': delete_(buf);
             }
         }
-        ed->multiplier = 0;
+        buf->multiplier = 0;
         return;
     }
 
     switch (ch){
         case 'i': *mode = INSERT; break;
-        case 'a': *mode = INSERT; move_right(ed); break;
+        case 'a': *mode = INSERT; move_right(buf); break;
         case 'r': *mode = REPLACE; break;
-        case 'v': *mode = VISUAL; ed->anchor = ed->cursor; break;
-        case 'd': move_left(ed); break;
-        case 'j': move_up(ed); break;
-        case 'f': move_down(ed); break;
-        case 'k': move_right(ed); break;
-        case 'K': move_to_line_end(ed); break;
-        case 'D': move_to_line_start(ed); break;
-        case 'J': move_to_file_start(ed); break;
-        case 'F': move_to_file_end(ed); break;
-        case 'l': move_to_start_next_word(ed); break;
-        case 'L': move_to_end_curr_word(ed); break;
-        case 's': move_to_start_curr_word(ed); break;
-        case 'S': move_to_end_prev_word(ed); break;
-        case 'c': ed->pending_key = ch; return;
-        case ':': { *mode = COMMAND; ed->cmd = 0; return; }
+        case 'v': *mode = VISUAL; buf->anchor = buf->cursor; break;
+        case 'd': move_left(buf); break;
+        case 'j': move_up(buf); break;
+        case 'f': move_down(buf); break;
+        case 'k': move_right(buf); break;
+        case 'K': move_to_line_end(buf); break;
+        case 'D': move_to_line_start(buf); break;
+        case 'J': move_to_file_start(buf); break;
+        case 'F': move_to_file_end(buf); break;
+        case 'l': move_to_start_next_word(buf); break;
+        case 'L': move_to_end_curr_word(buf); break;
+        case 's': move_to_start_curr_word(buf); break;
+        case 'S': move_to_end_prev_word(buf); break;
+        case 'c': buf->pending_key = ch; return;
+        case ':': { *mode = COMMAND; buf->cmd = 0; return; }
     }
-    ed->multiplier = 0;
+    buf->multiplier = 0;
 }
 
-void handle_replace(Editor* ed, Mode* mode, int ch){
+void handle_replace(Buffer* buf, Mode* mode, int ch){
     if (ch >= 32 && ch <= 126){
-        replace(ed, (char)ch);
+        replace(buf, (char)ch);
         *mode = NORMAL;
     } else *mode = NORMAL;
 }
 
-void handle_command(Editor* ed, Mode* mode, int ch){
-    if (ch == 'w' || ch == 'q') ed->cmd = ch;
-    else if (ch == '\n' && ed->cmd == 'w') save_to_file(ed->gb, ed->filename);
-    else if (ch == '\n' && ed->cmd == 'q') ed->quit = 1;
+void handle_command(Buffer* buf, Mode* mode, int ch){
+    if (ch == 'w' || ch == 'q') buf->cmd = ch;
+    else if (ch == '\n' && buf->cmd == 'w') save_to_file(buf->gb, buf->filename);
+    else if (ch == '\n' && buf->cmd == 'q') buf->quit = 1;
     if (ch == '\n' || ch == 27){
         *mode = NORMAL;
-        ed->cmd = 0;
+        buf->cmd = 0;
     }
 }
 
-void handle_visual(Editor* ed, Mode* mode, int ch){
+void handle_visual(Buffer* buf, Mode* mode, int ch){
     if (ch == 27) { *mode = NORMAL; return; }
     if (isdigit(ch)){
-        ed->multiplier = (ed->multiplier * 10) + (ch - '0');
+        buf->multiplier = (buf->multiplier * 10) + (ch - '0');
         return;
     }
     switch(ch){
-        case 'd': move_left(ed); break;
-        case 'j': move_up(ed); break;
-        case 'f': move_down(ed); break;
-        case 'k': move_right(ed); break;
-        case 'K': move_to_line_end(ed); break;
-        case 'D': move_to_line_start(ed); break;
-        case 'J': move_to_file_start(ed); break;
-        case 'F': move_to_file_end(ed); break;
-        case 'l': move_to_start_next_word(ed); break;
-        case 'L': move_to_end_curr_word(ed); break;
-        case 's': move_to_start_curr_word(ed); break;
-        case 'S': move_to_end_prev_word(ed); break;
+        case 'd': move_left(buf); break;
+        case 'j': move_up(buf); break;
+        case 'f': move_down(buf); break;
+        case 'k': move_right(buf); break;
+        case 'K': move_to_line_end(buf); break;
+        case 'D': move_to_line_start(buf); break;
+        case 'J': move_to_file_start(buf); break;
+        case 'F': move_to_file_end(buf); break;
+        case 'l': move_to_start_next_word(buf); break;
+        case 'L': move_to_end_curr_word(buf); break;
+        case 's': move_to_start_curr_word(buf); break;
+        case 'S': move_to_end_prev_word(buf); break;
         case 'c': {
-            size_t start = ed->anchor < ed->cursor ? ed->anchor : ed->cursor;
-            size_t end = ed->anchor < ed->cursor ? ed->cursor : ed->anchor;
-            delete_range(ed->gb, start, end + 1);
-            ed->cursor = start;
+            size_t start = buf->anchor < buf->cursor ? buf->anchor : buf->cursor;
+            size_t end = buf->anchor < buf->cursor ? buf->cursor : buf->anchor;
+            delete_range(buf->gb, start, end + 1);
+            buf->cursor = start;
             *mode = NORMAL;
             break;
             }
     }
-    ed->multiplier = 0; 
+    buf->multiplier = 0; 
     
 }
 
-void handle_key(Editor* ed, Mode* mode, int ch){
+void handle_key(Buffer* buf, Mode* mode, int ch){
     size_t multiplier = 0; 
     if (*mode == INSERT){
-        handle_insert(ed, mode, ch);
+        handle_insert(buf, mode, ch);
     } else if (*mode == REPLACE){
-        handle_replace(ed, mode, ch);
+        handle_replace(buf, mode, ch);
     } else if (*mode == COMMAND){
-        handle_command(ed, mode, ch);
+        handle_command(buf, mode, ch);
     } else if (*mode == VISUAL){
-        handle_visual(ed, mode, ch);
+        handle_visual(buf, mode, ch);
     } else {
-        handle_normal(ed, mode, ch);
+        handle_normal(buf, mode, ch);
     }
 
 if (*mode == NORMAL){
-    if (ed->cursor > 0 && (get_char(ed->gb, ed->cursor) == '\n' ||
-                           get_char(ed->gb, ed->cursor) == EOF) && get_char(ed->gb, ed->cursor - 1) != '\n'){
-        ed->cursor--;
+    if (buf->cursor > 0 && (get_char(buf->gb, buf->cursor) == '\n' ||
+                           get_char(buf->gb, buf->cursor) == EOF) && get_char(buf->gb, buf->cursor - 1) != '\n'){
+        buf->cursor--;
     }
 }
 }

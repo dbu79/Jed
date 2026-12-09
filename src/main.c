@@ -1,6 +1,6 @@
 #include <ncurses.h>
 #include "file.h"
-#include "editor.h"
+#include "buffer.h"
 #include "terminal.h"
 #include "gapbuffer.h"
 #include <string.h>
@@ -23,48 +23,48 @@ int main(int argc, char** argv){
         return 1;
     }
 
-    Editor* ed =  calloc(1, sizeof(Editor));
-    ed->gb = gb;
-    ed->cursor = 0;
-    ed->top_row = 0;
-    ed->filename = argv[1];
-    ed->tokens = calloc(1, sizeof(TokenArray));
-    lex(ed->gb, ed->tokens);
+    Buffer* buf =  calloc(1, sizeof(Buffer));
+    buf->gb = gb;
+    buf->cursor = 0;
+    buf->top_row = 0;
+    buf->filename = argv[1];
+    buf->tokens = calloc(1, sizeof(TokenArray));
+    lex(buf->gb, buf->tokens);
 
-    const char* extension = strrchr(ed->filename, '.');
+    const char* extension = strrchr(buf->filename, '.');
     Mode mode = NORMAL;
 
     initscr(); raw(); noecho(); keypad(stdscr, TRUE); set_escdelay(25);
     set_cursor_shape(mode);
     
     if (has_colors() == FALSE){
-        free_buffer(ed->gb);
-        free(ed);
+        free_buffer(buf->gb);
+        free(buf);
         endwin();
         printf("Your terminal does not support color\n");
         exit(1);
     }
 
-    while(!ed->quit){
+    while(!buf->quit){
         int rows, cols;
         getmaxyx(stdscr, rows, cols);
-        scroll_to_cursor(ed, rows - 2);
+        scroll_to_cursor(buf, rows - 2);
         erase();
-        render_line_numbers(ed);
-        render_status_bar(ed, &mode); 
-        render_command_line(ed, &mode);
-        (extension != NULL && (strcmp(extension, ".c") == 0) || strcmp(extension, ".h") == 0) ? render_buffer_in_c(ed, &mode) : render_buffer(ed, &mode);
-        lex(ed->gb, ed->tokens);
+        render_line_numbers(buf);
+        render_status_bar(buf, &mode); 
+        render_command_line(buf, &mode);
+        (extension != NULL && (strcmp(extension, ".c") == 0) || strcmp(extension, ".h") == 0) ? render_buffer_in_c(buf, &mode) : render_buffer(buf, &mode);
+        lex(buf->gb, buf->tokens);
         int ch = getch();
         Mode prev = mode;
-        handle_key(ed, &mode, ch);
+        handle_key(buf, &mode, ch);
         if (mode != prev) set_cursor_shape(mode);
         refresh();
     }
     
-    free_buffer(ed->gb);
-    free(ed);
-    free_lex(ed->tokens);
+    free_buffer(buf->gb);
+    free(buf);
+    free_lex(buf->tokens);
     endwin();
     return 0;
 }
