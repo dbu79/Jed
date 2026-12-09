@@ -7,6 +7,8 @@
 #include <stdio.h>
 
 // To Do 
+// Multiple files [ ]
+// File tree [ ]
 
 int main(int argc, char** argv){
     if (argc < 2){
@@ -51,7 +53,7 @@ int main(int argc, char** argv){
         render_line_numbers(ed);
         render_status_bar(ed, &mode); 
         render_command_line(ed, &mode);
-        (extension != NULL && strcmp(extension, ".c") == 0) ? render_buffer_in_c(ed, &mode) : render_buffer(ed, &mode);
+        (extension != NULL && (strcmp(extension, ".c") == 0) || strcmp(extension, ".h") == 0) ? render_buffer_in_c(ed, &mode) : render_buffer(ed, &mode);
         lex(ed->gb, ed->tokens);
         int ch = getch();
         Mode prev = mode;
