@@ -23,6 +23,8 @@ typedef struct {
 typedef enum { WHITESPACE, LETTER, OTHER } CharType;
 CharType classify(char c);
 
+void free_buffer(Buffer* buf);
+
 size_t line_start(GapBuffer* gb, size_t location);
 size_t line_end(GapBuffer* gb, size_t location);
 size_t count_lines(GapBuffer* gb);

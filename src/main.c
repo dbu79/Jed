@@ -19,7 +19,7 @@ int main(int argc, char** argv){
     GapBuffer* gb = create_buffer(128);
 
     if (!load_file(gb, argv[1])){
-        free_buffer(gb);
+        free_gapbuffer(gb);
         return 1;
     }
 
@@ -28,6 +28,7 @@ int main(int argc, char** argv){
     buf->cursor = 0;
     buf->top_row = 0;
     buf->filename = argv[1];
+    buf->edited = false;
     buf->tokens = calloc(1, sizeof(TokenArray));
     lex(buf->gb, buf->tokens);
 
@@ -38,7 +39,7 @@ int main(int argc, char** argv){
     set_cursor_shape(mode);
     
     if (has_colors() == FALSE){
-        free_buffer(buf->gb);
+        free_gapbuffer(buf->gb);
         free(buf);
         endwin();
         printf("Your terminal does not support color\n");
@@ -62,9 +63,7 @@ int main(int argc, char** argv){
         refresh();
     }
     
-    free_buffer(buf->gb);
-    free(buf);
-    free_lex(buf->tokens);
+    free_buffer(buf);
     endwin();
     return 0;
 }

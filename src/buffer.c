@@ -6,6 +6,13 @@
 
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
 
+void free_buffer(Buffer* buf){
+    if (!buf) return;
+    free_gapbuffer(buf->gb);
+    free_lex(buf->tokens);
+    free(buf);
+}
+
 CharType classify(char c){
     if (isspace((char)c)) return WHITESPACE;
     if (isalnum((char)c) || c == '_') return LETTER;

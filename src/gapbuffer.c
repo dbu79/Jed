@@ -31,7 +31,7 @@ GapBuffer* create_buffer(size_t initial_capacity){
     return gb;
 }
 
-void free_buffer(GapBuffer* gb){
+void free_gapbuffer(GapBuffer* gb){
     if (!gb){
         return;
     }
