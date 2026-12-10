@@ -133,6 +133,8 @@ void render_status_bar(Buffer* buf, Mode* mode){
     get_screen_position(buf, &cy, &cx);
     mvprintw(rows - 2, 16, "[ %d : %d ]", cx, cy);
 
+    if (buf->edited) mvprintw(rows - 2, 26, "[+]");
+
     int len = strlen(buf->filename);
     mvprintw(rows - 2, cols - len - 1, "%s", buf->filename);
 }
@@ -263,8 +265,10 @@ void handle_replace(Buffer* buf, Mode* mode, int ch){
 
 void handle_command(Buffer* buf, Mode* mode, int ch){
     if (ch == 'w' || ch == 'q') buf->cmd = ch;
-    else if (ch == '\n' && buf->cmd == 'w') save_to_file(buf->gb, buf->filename);
-    else if (ch == '\n' && buf->cmd == 'q') buf->quit = 1;
+    else if (ch == '\n' && buf->cmd == 'w'){
+        save_to_file(buf->gb, buf->filename);
+        buf->edited = false;
+    } else if (ch == '\n' && buf->cmd == 'q') buf->quit = 1;
     if (ch == '\n' || ch == 27){
         *mode = NORMAL;
         buf->cmd = 0;

@@ -1,7 +1,7 @@
+#include <stdbool.h>
 #include "buffer.h"
 #include "gapbuffer.h"
 #include <stddef.h>
-#include <stdbool.h>
 #include <ctype.h>
 
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
@@ -54,6 +54,7 @@ void scroll_to_cursor(Buffer* buf, size_t text_rows){
 void insert_char_buffer(Buffer* buf, char c){
     insert_char(buf->gb, c, buf->cursor);
     buf->cursor++;
+    if (!buf->edited) buf->edited = true;
 }
 
 void backspace(Buffer* buf){

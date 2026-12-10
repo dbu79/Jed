@@ -1,5 +1,5 @@
-#ifndef EDITOR_H
-#define EDITOR_H
+#ifndef BUFFER_H
+#define BUFFER_H
 
 #include "stdlib.h"
 #include "gapbuffer.h"
@@ -16,6 +16,7 @@ typedef struct {
     const char* filename;
     char cmd;
     size_t anchor; 
+    bool edited;
     TokenArray* tokens;
 } Buffer; 
 
@@ -53,5 +54,5 @@ void move_to_end_curr_word(Buffer* buf);
 void move_to_start_curr_word(Buffer* buf);
 void move_to_end_prev_word(Buffer* buf);
 
-#endif // EDITOR_H
+#endif // BUFFER_H
 
