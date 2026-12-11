@@ -1,0 +1,21 @@
+#include <stdbool.h>
+#include "editor.h"
+
+void add_buffer(Editor* ed, Buffer* buf){
+    if (ed->count == ed->size){
+        size_t new_size = ed->size ? ed->size * 2 : 4;
+        Buffer** temp = realloc(ed->bufs, new_size * sizeof(Buffer*));
+        if (!temp) return;
+        ed->bufs = temp;
+        ed->size = new_size;
+    }
+    ed->bufs[ed->count++] = buf;
+}
+
+void free_editor(Editor* ed){
+    for (size_t i = 0; i < ed->count; i++){
+        free_buffer(ed->bufs[i]);
+    }
+    free(ed->bufs);
+    free(ed);
+}
