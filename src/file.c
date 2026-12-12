@@ -2,6 +2,7 @@
 #include "stdio.h"
 #include "string.h"
 #include "assert.h"
+#include <stdbool.h>
 
 #include "file.h"
 
@@ -18,7 +19,7 @@ int load_file(GapBuffer* gb, const char* filename){
     int i = 0;
     while ((ch = fgetc(file)) != EOF){
         if(!insert_char(gb, ch, i)){
-            perror("Error loading file");
+            perror("Error loading file: failed to insert character.\n");
             fclose(file);
             return 0;
         }
@@ -44,4 +45,21 @@ int save_to_file(GapBuffer* gb, const char* filename){
 
     fclose(file);
     return 1;
+}
+
+Buffer* open_buffer(const char* filename){
+    GapBuffer* gb = create_buffer(128);
+
+    Buffer* buf =  calloc(1, sizeof(Buffer));
+    buf->gb = gb;
+    buf->filename = filename;
+    buf->tokens = calloc(1, sizeof(TokenArray));
+    lex(buf->gb, buf->tokens);
+
+    if (!load_file(gb, filename)){
+        free_gapbuffer(gb);
+        return NULL;
+    }
+
+    return buf;
 }
