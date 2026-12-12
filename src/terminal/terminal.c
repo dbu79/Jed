@@ -1,0 +1,153 @@
+#include <ncurses.h>
+#include <stdio.h>
+#include "terminal.h"
+#include "../buffer.h"
+#include "../file.h"
+#include <string.h>
+#include <ctype.h>
+
+void handle_insert(Buffer* buf, Mode* mode, int ch){
+    if (ch == 27) *mode = NORMAL;
+    else if (ch == '\t'){
+        for (int i = 0; i < 4; i++){
+            insert_char_buffer(buf, '\t');
+        }
+    } 
+    else if (ch == KEY_BACKSPACE) backspace(buf);
+    else if (ch == 127) delete_(buf);
+    else if (ch == KEY_ENTER || ch == '\n'){
+        if (get_char(buf->gb, buf->cursor + 1) == '\t'){
+            insert_char_buffer(buf, '\n');
+            for (int i = 0; i < 4; i++) insert_char_buffer(buf, '\t');
+        } else insert_char_buffer(buf, '\n');
+    } else if (ch == '\t') insert_char_buffer(buf, '\t');
+    else if (ch == KEY_UP) move_up(buf);
+    else if (ch == KEY_DOWN) move_down(buf);
+    else if (ch == KEY_LEFT) move_left(buf);
+    else if (ch == KEY_RIGHT) move_right(buf);
+    else if (ch >= 32 && ch < 127) insert_char_buffer(buf, (char)ch);
+}
+
+void handle_normal(Buffer* buf, Mode* mode, int ch){
+    if (isdigit(ch)){
+        buf->multiplier = (buf->multiplier * 10) + (ch - '0');
+        return;
+    }
+    
+    if (buf->pending_key){
+        int first = buf->pending_key;
+        buf->pending_key = 0;
+
+        if (first == 'c'){
+            switch (ch){
+                case 'l': delete_line(buf); break;
+                case 'w': delete_word(buf); break;
+                case 'c': delete_(buf);
+            }
+        }
+        buf->multiplier = 0;
+        return;
+    }
+
+    switch (ch){
+        case 'i': *mode = INSERT; break;
+        case 'a': *mode = INSERT; move_right(buf); break;
+        case 'r': *mode = REPLACE; break;
+        case 'v': *mode = VISUAL; buf->anchor = buf->cursor; break;
+        case 'd': move_left(buf); break;
+        case 'j': move_up(buf); break;
+        case 'f': move_down(buf); break;
+        case 'k': move_right(buf); break;
+        case 'K': move_to_line_end(buf); break;
+        case 'D': move_to_line_start(buf); break;
+        case 'J': move_to_file_start(buf); break;
+        case 'F': move_to_file_end(buf); break;
+        case 'l': move_to_start_next_word(buf); break;
+        case 'L': move_to_end_curr_word(buf); break;
+        case 's': move_to_start_curr_word(buf); break;
+        case 'S': move_to_end_prev_word(buf); break;
+        case 'c': buf->pending_key = ch; return;
+        case ':': { *mode = COMMAND; buf->cmd = 0; return; }
+    }
+    buf->multiplier = 0;
+}
+
+void handle_replace(Buffer* buf, Mode* mode, int ch){
+    if (ch >= 32 && ch <= 126){
+        replace(buf, (char)ch);
+        *mode = NORMAL;
+    } else *mode = NORMAL;
+}
+
+void handle_command(Buffer* buf, Mode* mode, int ch){
+    if (ch == 'w' || ch == 'q') buf->cmd = ch;
+    else if (ch == '\n' && buf->cmd == 'w'){
+        save_to_file(buf->gb, buf->filename);
+        buf->edited = false;
+    } else if (ch == '\n' && buf->cmd == 'q'){
+        buf->quit = 1;
+    }
+    if (ch == '\n' || ch == 27){
+        *mode = NORMAL;
+        buf->cmd = 0;
+    }
+}
+
+void handle_visual(Buffer* buf, Mode* mode, int ch){
+    if (ch == 27) { *mode = NORMAL; return; }
+    if (isdigit(ch)){
+        buf->multiplier = (buf->multiplier * 10) + (ch - '0');
+        return;
+    }
+    switch(ch){
+        case 'd': move_left(buf); break;
+        case 'j': move_up(buf); break;
+        case 'f': move_down(buf); break;
+        case 'k': move_right(buf); break;
+        case 'K': move_to_line_end(buf); break;
+        case 'D': move_to_line_start(buf); break;
+        case 'J': move_to_file_start(buf); break;
+        case 'F': move_to_file_end(buf); break;
+        case 'l': move_to_start_next_word(buf); break;
+        case 'L': move_to_end_curr_word(buf); break;
+        case 's': move_to_start_curr_word(buf); break;
+        case 'S': move_to_end_prev_word(buf); break;
+        case 'c': {
+            size_t start = buf->anchor < buf->cursor ? buf->anchor : buf->cursor;
+            size_t end = buf->anchor < buf->cursor ? buf->cursor : buf->anchor;
+            delete_range(buf->gb, start, end + 1);
+            buf->cursor = start;
+            *mode = NORMAL;
+            break;
+            }
+    }
+    buf->multiplier = 0; 
+    
+}
+
+void handle_key(Buffer* buf, Mode* mode, int ch){
+    size_t multiplier = 0; 
+    if (*mode == INSERT){
+        handle_insert(buf, mode, ch);
+    } else if (*mode == REPLACE){
+        handle_replace(buf, mode, ch);
+    } else if (*mode == COMMAND){
+        handle_command(buf, mode, ch);
+    } else if (*mode == VISUAL){
+        handle_visual(buf, mode, ch);
+    } else {
+        handle_normal(buf, mode, ch);
+    }
+
+if (*mode == NORMAL){
+    if (buf->cursor > 0 && (get_char(buf->gb, buf->cursor) == '\n' ||
+                           get_char(buf->gb, buf->cursor) == EOF) && get_char(buf->gb, buf->cursor - 1) != '\n'){
+        buf->cursor--;
+    }
+}
+}
+
+void set_cursor_shape(Mode mode){
+    printf("\033[%d q", mode == INSERT ? 6 : mode == REPLACE ? 4 : 2);
+    fflush(stdout);
+}

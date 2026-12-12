@@ -1,7 +1,8 @@
 #include <ncurses.h>
 #include "file.h"
 #include "buffer.h"
-#include "terminal.h"
+#include "editor.h"
+#include "terminal/terminal.h"
 #include "gapbuffer.h"
 #include <string.h>
 #include <stdio.h>
@@ -15,22 +16,12 @@ int main(int argc, char** argv){
         printf("Usage: ./main <filename>\n");
         return 1;
     }      
+    
+    Buffer* buf = open_buffer(argv[1]);
 
-    GapBuffer* gb = create_buffer(128);
-
-    if (!load_file(gb, argv[1])){
-        free_gapbuffer(gb);
-        return 1;
-    }
-
-    Buffer* buf =  calloc(1, sizeof(Buffer));
-    buf->gb = gb;
-    buf->cursor = 0;
-    buf->top_row = 0;
-    buf->filename = argv[1];
-    buf->edited = false;
-    buf->tokens = calloc(1, sizeof(TokenArray));
-    lex(buf->gb, buf->tokens);
+    Editor* ed = calloc(1, sizeof(Editor));
+    
+    add_buffer(ed, buf);
 
     const char* extension = strrchr(buf->filename, '.');
     Mode mode = NORMAL;
@@ -46,19 +37,20 @@ int main(int argc, char** argv){
         exit(1);
     }
 
-    while(!buf->quit){
+    while(!ed->quit){
         int rows, cols;
         getmaxyx(stdscr, rows, cols);
-        scroll_to_cursor(buf, rows - 2);
+        scroll_to_cursor(ed->bufs[0], rows - 2);
         erase();
-        render_line_numbers(buf);
-        render_status_bar(buf, &mode); 
-        render_command_line(buf, &mode);
+        render_buffer_line(ed->bufs[0]);
+        render_line_numbers(ed->bufs[0]);
+        render_status_bar(ed->bufs[0], &mode); 
+        render_command_line(ed->bufs[0], &mode);
         (extension != NULL && (strcmp(extension, ".c") == 0) || strcmp(extension, ".h") == 0) ? render_buffer_in_c(buf, &mode) : render_buffer(buf, &mode);
-        lex(buf->gb, buf->tokens);
+        lex(ed->bufs[0]->gb, ed->bufs[0]->tokens);
         int ch = getch();
         Mode prev = mode;
-        handle_key(buf, &mode, ch);
+        handle_key(ed->bufs[0], &mode, ch);
         if (mode != prev) set_cursor_shape(mode);
         refresh();
     }

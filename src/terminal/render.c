@@ -1,0 +1,194 @@
+#include <ncurses.h>
+#include <string.h>
+#include "../colors.h"
+#include "terminal.h"
+#define OFFSET 5
+
+static int digits(int n){
+    int d = 1;
+    while (n >= 10){
+        n /= 10;
+        ++d;
+    }
+    return d;
+}
+
+void render_buffer(Buffer* buf, Mode* mode){
+    bkgd(COLOR_PAIR(1));
+    move(1, 0);
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);
+    int y = 1, x = OFFSET; // Draw position
+    int cy = 1, cx = OFFSET; // Cursor position
+
+    size_t start = 0, end = 0; 
+    int visual = (*mode == VISUAL);
+    if (visual){
+        start = buf->anchor < buf->cursor ? buf->anchor : buf->cursor;
+        end = buf->anchor < buf->cursor ? buf->cursor : buf->anchor;
+    }
+
+    for (size_t i = 0; i <= buf->gb->text_size; i++){
+        if (i == buf->cursor){
+            cy = y - buf->top_row;
+            cx = x;
+            if (cx >= cols) cx = cols - 1;
+        }
+        if (i == buf->gb->text_size) break;
+        char c = get_char(buf->gb, i);
+
+        int selected = visual && i >= start && i <= end;
+        if (selected) attron(COLOR_PAIR(4));
+        if (c == '\n'){
+            y++;
+            x = OFFSET;
+            if (selected) attroff(COLOR_PAIR(4));
+            if (y - buf->top_row >= rows - 2) break;
+        } else if (x < cols){
+            mvaddch(y - buf->top_row, x, c);
+            x++;
+            if (selected) attroff(COLOR_PAIR(4));
+        } else if (y >= buf->top_row){}
+        else {
+            x++;
+            if (selected) attroff(COLOR_PAIR(4));
+        }
+    }
+    move(cy, cx);
+}
+
+void render_buffer_in_c(Buffer* buf, Mode* mode){
+    move(1, 0);
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);
+    int y = 1, x = OFFSET; // Draw position
+    int cy = 1, cx = OFFSET; // Cursor position
+
+    TokenArray* tk = buf->tokens;
+    size_t t = 0;
+
+    size_t start = 0, end = 0; 
+    int visual = (*mode == VISUAL);
+    if (visual){
+        start = buf->anchor < buf->cursor ? buf->anchor : buf->cursor;
+        end = buf->anchor < buf->cursor ? buf->cursor : buf->anchor;
+    }
+
+    for (size_t i = 0; i <= buf->gb->text_size; i++){
+        if (i == buf->cursor){
+            cy = y - buf->top_row;
+            cx = x;
+            if (cx >= cols) cx = cols - 1;
+        }
+        if (i == buf->gb->text_size) break;
+
+        while (t < tk->count && i >= tk->tokens[t].start + tk->tokens[t].length) t++;
+
+        char c = get_char(buf->gb, i);
+
+        if (c == '\n'){
+            y++;
+            x = OFFSET;
+            if (y - buf->top_row >= rows - 2) break;
+            continue;
+        }
+
+        if (y >= buf->top_row && x < cols){
+            int pair = 1; 
+            if (t < tk->count && i >= tk->tokens[t].start)
+                pair = get_token_color(tk->tokens[t].type);
+            if (visual && i >= start && i <= end)
+                pair = 7;            
+
+            mvaddch(y - buf->top_row, x, (chtype)c | COLOR_PAIR(pair));
+        }
+        x++;
+    }
+    move(cy, cx);
+}
+
+void render_status_bar(Buffer* buf, Mode* mode){
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);
+    
+    init_colors();
+
+    mvhline(rows - 2, 0, ' ', cols);
+
+    attron(COLOR_PAIR(2));
+    mvprintw(rows - 2, 1, "%s", 
+            *mode == INSERT ? "-- INSERT --" 
+            : *mode == COMMAND ? "-- COMMAND --" 
+            : *mode == VISUAL ? "-- VISUAL --"  
+            : "-- NORMAL --");
+    attroff(COLOR_PAIR(2));
+
+    int cy, cx;
+    get_screen_position(buf, &cy, &cx);
+    mvprintw(rows - 2, 16, "[ %d : %d ]", cx, cy);
+
+    if (buf->edited) mvprintw(rows - 2, 26, "[+]");
+
+    int len = strlen(buf->filename);
+    mvprintw(rows - 2, cols - len - 1, "%s", buf->filename);
+}
+
+void render_line_numbers(Buffer* buf){
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);
+    int max_rows = rows - 2;
+
+    int count = 1;
+    for (size_t i = 0; i < buf->gb->text_size; i++)
+        if (get_char(buf->gb, i) == '\n') count++;
+
+    int offset = digits(count) + 1;
+    int cur_line = get_cursor_line(buf);
+
+    for (int r = 0; r < max_rows; r++){
+        int line = r + buf->top_row;
+        if (line >= count) break;
+
+        if (line == cur_line){
+            attron(A_BOLD);
+            mvprintw(r + 1, 0, "%*d ", offset, line + 1);
+            attroff(A_BOLD);
+        } else {
+            attron(A_DIM);
+            mvprintw(r + 1, 0, "%*d ", offset, abs(line - cur_line));
+            attroff(A_DIM);
+        }
+    }
+}
+
+void render_command_line(Buffer* buf, Mode* mode){
+    if (*mode != COMMAND) return;
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);
+    mvaddch(rows - 1, 1, ':');
+    if (buf->cmd) addch(buf->cmd);
+}
+
+void render_buffer_line(Buffer* buf){
+    attron(COLOR_PAIR(8));
+    mvprintw(0, 0, " ");
+    attroff(COLOR_PAIR(8));
+    attron(COLOR_PAIR(7));
+    mvprintw(0, 1, "  %s  ", buf->filename);
+    attroff(COLOR_PAIR(7));
+}
+
+void get_screen_position(Buffer* buf, int* y, int* x){
+    *y = 0;
+    *x = 0;
+
+    for (size_t i = 0; i < buf->cursor; i++){
+        char c = get_char(buf->gb, i);
+        if (c == '\n'){
+            (*y)++;
+            *x = 0;
+        } else {
+            (*x)++;
+        }
+    }
+}

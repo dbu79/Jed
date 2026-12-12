@@ -1,0 +1,14 @@
+#ifndef RENDER_H
+#define RENDER_H
+
+#include "../buffer.h"
+#include "terminal.h"
+
+void render_buffer(Buffer* buf, Mode* mode);
+void render_buffer_in_c(Buffer* buf, Mode* mode);
+void render_status_bar(Buffer* buf, Mode* mode);
+void render_line_numbers(Buffer* buf);
+void render_command_line(Buffer* buf, Mode* mode);
+void render_buffer_line(Buffer* buf);
+
+#endif // !RENDER_H
