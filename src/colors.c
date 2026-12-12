@@ -22,6 +22,7 @@ void init_colors(void){
     init_pair(5, COMMENT, BG);
     init_pair(6, DIM, BG);    
     init_pair(7, FG, HIGHLIGHT); 
+    init_pair(8, WHITE, WHITE);
 
     bkgd(COLOR_PAIR(1));
 }
