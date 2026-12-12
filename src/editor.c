@@ -12,6 +12,12 @@ void add_buffer(Editor* ed, Buffer* buf){
     ed->bufs[ed->count++] = buf;
 }
 
+void remove_buffer(Editor* ed, size_t location){
+    free_buffer(ed->bufs[location]);
+    ed->count--;
+    if (ed->count == 0) ed->quit = true; 
+}
+
 void free_editor(Editor* ed){
     for (size_t i = 0; i < ed->count; i++){
         free_buffer(ed->bufs[i]);

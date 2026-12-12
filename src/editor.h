@@ -7,9 +7,11 @@ typedef struct {
     size_t count; 
     size_t size;
     size_t current; 
+    bool quit; 
 } Editor;
 
 void add_buffer(Editor* ed, Buffer* buf);
+void remove_buffer(Editor* ed, size_t location);
 void free_editor(Editor* ed);
 
 #endif // !EDITOR_H
