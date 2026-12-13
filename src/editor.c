@@ -1,4 +1,5 @@
 #include <stdbool.h>
+#include <string.h>
 #include "editor.h"
 
 void add_buffer(Editor* ed, Buffer* buf){
@@ -12,10 +13,12 @@ void add_buffer(Editor* ed, Buffer* buf){
     ed->bufs[ed->count++] = buf;
 }
 
-void remove_buffer(Editor* ed, size_t location){
-    free_buffer(ed->bufs[location]);
+void remove_buffer(Editor* ed, size_t i){
+    free_buffer(ed->bufs[i]);
+    memmove(&ed->bufs[i], &ed->bufs[i + 1], (ed->count - i + 1) * sizeof(Buffer*));
     ed->count--;
-    if (ed->count == 0) ed->quit = true; 
+    if (ed->count == 0){ ed->quit = true; return; }
+    if (ed->current >= ed->count) ed->current = ed->count - 1;
 }
 
 void free_editor(Editor* ed){
