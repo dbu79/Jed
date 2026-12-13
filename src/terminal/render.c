@@ -166,7 +166,7 @@ void render_command_line(Buffer* buf, Mode* mode){
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
     mvaddch(rows - 1, 1, ':');
-    if (buf->cmd) addch(buf->cmd);
+    if (buf->cmd_len > 0) addstr(buf->cmd);
 }
 
 void render_buffer_line(Editor* ed){

@@ -68,7 +68,7 @@ void handle_normal(Buffer* buf, Mode* mode, int ch){
         case 's': move_to_start_curr_word(buf); break;
         case 'S': move_to_end_prev_word(buf); break;
         case 'c': buf->pending_key = ch; return;
-        case ':': { *mode = COMMAND; buf->cmd = 0; return; }
+        case ':': { *mode = COMMAND; buf->cmd[1] = 0; return; }
     }
     buf->multiplier = 0;
 }
@@ -81,18 +81,36 @@ void handle_replace(Buffer* buf, Mode* mode, int ch){
 }
 
 void handle_command(Editor* ed, Buffer* buf, Mode* mode, int ch){
-    if (ch == 'w' || ch == 'q') buf->cmd = ch;
-    else if (ch == '\n' && buf->cmd == 'w'){
-        save_to_file(buf->gb, buf->filename);
-        buf->edited = false;
-    } else if (ch == '\n' && buf->cmd == 'q'){
-        remove_buffer(ed, ed->current);
+    if (ch == '\n' || ch == KEY_ENTER){
+        buf->cmd[buf->cmd_len] = '\0';
+        execute_command(ed, buf);
+        buf->cmd_len = 0;
+        *mode = NORMAL;
         return;
     }
-    if (ch == '\n' || ch == 27){
-        *mode = NORMAL;
-        buf->cmd = 0;
+
+    if (ch == KEY_BACKSPACE || ch == 127 || ch == 8){
+        if (buf->cmd_len > 0){
+            buf->cmd_len--;
+            buf->cmd[buf->cmd_len] = '\0';
+        }
     }
+
+    if (buf->cmd_len < sizeof(buf->cmd) - 1 && ch >= 32 && ch <= 128){
+        buf->cmd[buf->cmd_len++] = ch;
+        buf->cmd[buf->cmd_len] = '\0';
+    }
+}
+
+void execute_command(Editor* ed, Buffer* buf){
+    if (strcmp(buf->cmd, "w") == 0) save_to_file(buf->gb, buf->filename);
+    else if (strcmp(buf->cmd, "q") == 0){remove_buffer(ed, ed->current); return;}
+    else if (strncmp(buf->cmd, "e ", 2) == 0){
+        // Create new buffer, load file into new buffer
+        Buffer* buf = open_buffer(buf->cmd + 2);
+        add_buffer(ed, buf);
+    }
+    
 }
 
 void handle_visual(Buffer* buf, Mode* mode, int ch){
