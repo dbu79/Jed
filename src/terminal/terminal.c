@@ -3,6 +3,7 @@
 #include "terminal.h"
 #include "../buffer.h"
 #include "../file.h"
+#include "../editor.h"
 #include <string.h>
 #include <ctype.h>
 
@@ -79,13 +80,14 @@ void handle_replace(Buffer* buf, Mode* mode, int ch){
     } else *mode = NORMAL;
 }
 
-void handle_command(Buffer* buf, Mode* mode, int ch){
+void handle_command(Editor* ed, Buffer* buf, Mode* mode, int ch){
     if (ch == 'w' || ch == 'q') buf->cmd = ch;
     else if (ch == '\n' && buf->cmd == 'w'){
         save_to_file(buf->gb, buf->filename);
         buf->edited = false;
     } else if (ch == '\n' && buf->cmd == 'q'){
-        buf->quit = 1;
+        remove_buffer(ed, ed->current);
+        return;
     }
     if (ch == '\n' || ch == 27){
         *mode = NORMAL;
@@ -125,26 +127,26 @@ void handle_visual(Buffer* buf, Mode* mode, int ch){
     
 }
 
-void handle_key(Buffer* buf, Mode* mode, int ch){
+void handle_key(Editor* ed, Buffer* buf, Mode* mode, int ch){
     size_t multiplier = 0; 
     if (*mode == INSERT){
         handle_insert(buf, mode, ch);
     } else if (*mode == REPLACE){
         handle_replace(buf, mode, ch);
     } else if (*mode == COMMAND){
-        handle_command(buf, mode, ch);
+        handle_command(ed, buf, mode, ch);
     } else if (*mode == VISUAL){
         handle_visual(buf, mode, ch);
     } else {
         handle_normal(buf, mode, ch);
     }
 
-if (*mode == NORMAL){
-    if (buf->cursor > 0 && (get_char(buf->gb, buf->cursor) == '\n' ||
-                           get_char(buf->gb, buf->cursor) == EOF) && get_char(buf->gb, buf->cursor - 1) != '\n'){
-        buf->cursor--;
+    if (*mode == NORMAL){
+        if (buf->cursor > 0 && (get_char(buf->gb, buf->cursor) == '\n' ||
+                               get_char(buf->gb, buf->cursor) == EOF) && get_char(buf->gb, buf->cursor - 1) != '\n'){
+            buf->cursor--;
+        }
     }
-}
 }
 
 void set_cursor_shape(Mode mode){
