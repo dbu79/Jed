@@ -11,4 +11,5 @@ void render_line_numbers(Buffer* buf);
 void render_command_line(Buffer* buf, Mode* mode);
 void render_buffer_line(Buffer* buf);
 
+void render(Editor* ed, Buffer*, Mode* mode);
 #endif // !RENDER_H

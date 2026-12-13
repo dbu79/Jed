@@ -169,13 +169,12 @@ void render_command_line(Buffer* buf, Mode* mode){
     if (buf->cmd) addch(buf->cmd);
 }
 
-void render_buffer_line(Buffer* buf){
-    attron(COLOR_PAIR(8));
-    mvprintw(0, 0, " ");
-    attroff(COLOR_PAIR(8));
-    attron(COLOR_PAIR(7));
-    mvprintw(0, 1, "  %s  ", buf->filename);
-    attroff(COLOR_PAIR(7));
+void render_buffer_line(Editor* ed){
+    for (size_t i = 0; i < ed->count; i++){
+        attron(COLOR_PAIR(7));
+        mvprintw(0, i * 10, "  %s  ", ed->bufs[i]->filename);
+        attroff(COLOR_PAIR(7));
+    }
 }
 
 void get_screen_position(Buffer* buf, int* y, int* x){
@@ -191,4 +190,18 @@ void get_screen_position(Buffer* buf, int* y, int* x){
             (*x)++;
         }
     }
+}
+
+void render(Editor* ed, Buffer* buf, Mode* mode){
+    const char* extension = strrchr(buf->filename, '.');
+    render_buffer_line(ed);
+    render_line_numbers(buf);
+    render_status_bar(buf, mode); 
+    render_command_line(buf, mode);
+    if (extension && (strcmp(extension, ".c") == 0 || strcmp(extension, ".h") == 0)) {
+        lex(buf->gb, buf->tokens);
+        render_buffer_in_c(buf, mode);
+    } else {
+        render_buffer(buf, mode);
+    } 
 }
