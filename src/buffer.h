@@ -14,7 +14,8 @@ typedef struct {
     int pending_key;
     int quit;
     const char* filename;
-    char cmd;
+    char cmd[128];
+    size_t cmd_len;
     size_t anchor; 
     bool edited;
     TokenArray* tokens;

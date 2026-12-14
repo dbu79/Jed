@@ -11,7 +11,7 @@ void handle_insert(Buffer* buf, Mode* mode, int ch);
 void handle_normal(Buffer* buf, Mode* mode, int ch);
 void handle_replace(Buffer* buf, Mode* mode, int ch);
 void handle_command(Editor* ed, Buffer* buf, Mode* mode, int ch);
-void execute_command(Editor* ed, Buffer* buf);
+void execute_command(Editor* ed, const char* line);
 void handle_visual(Buffer* buf, Mode* mode, int ch);
 void handle_key(Editor* ed, Buffer* buf, Mode* mode, int ch);
 void set_cursor_shape(Mode mode);

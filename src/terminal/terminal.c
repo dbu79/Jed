@@ -82,10 +82,11 @@ void handle_replace(Buffer* buf, Mode* mode, int ch){
 
 void handle_command(Editor* ed, Buffer* buf, Mode* mode, int ch){
     if (ch == '\n' || ch == KEY_ENTER){
-        buf->cmd[buf->cmd_len] = '\0';
-        execute_command(ed, buf);
+        char line[sizeof(buf->cmd)];
+        strcpy(line, buf->cmd);
         buf->cmd_len = 0;
         *mode = NORMAL;
+        execute_command(ed, line);   // pass the string, not buf
         return;
     }
 
@@ -96,21 +97,32 @@ void handle_command(Editor* ed, Buffer* buf, Mode* mode, int ch){
         }
     }
 
-    if (buf->cmd_len < sizeof(buf->cmd) - 1 && ch >= 32 && ch <= 128){
+    else if (buf->cmd_len < sizeof(buf->cmd) - 1 && ch >= 32 && ch < 127){
         buf->cmd[buf->cmd_len++] = ch;
         buf->cmd[buf->cmd_len] = '\0';
     }
+
+    if (ch == 27){
+        buf->cmd_len = 0; 
+        *mode = NORMAL;
+        return;
+    }
 }
 
-void execute_command(Editor* ed, Buffer* buf){
-    if (strcmp(buf->cmd, "w") == 0) save_to_file(buf->gb, buf->filename);
-    else if (strcmp(buf->cmd, "q") == 0){remove_buffer(ed, ed->current); return;}
-    else if (strncmp(buf->cmd, "e ", 2) == 0){
-        // Create new buffer, load file into new buffer
-        Buffer* buf = open_buffer(buf->cmd + 2);
-        add_buffer(ed, buf);
+void execute_command(Editor* ed, const char* line){
+    if (strcmp(line, "w") == 0){
+        Buffer* cur = ed->bufs[ed->current];
+        if (cur->filename) save_to_file(cur->gb, cur->filename);
+        cur->edited = false;
+    } else if (strcmp(line, "q") == 0){
+        remove_buffer(ed, ed->current);
+    } else if (strncmp(line, "e ", 2) == 0){
+        Buffer* nb = open_buffer(line + 2);
+        if (nb){
+            add_buffer(ed, nb);
+            ed->current = ed->count - 1;
+        }
     }
-    
 }
 
 void handle_visual(Buffer* buf, Mode* mode, int ch){
@@ -147,6 +159,8 @@ void handle_visual(Buffer* buf, Mode* mode, int ch){
 
 void handle_key(Editor* ed, Buffer* buf, Mode* mode, int ch){
     size_t multiplier = 0; 
+    if (ed->quit) return;
+    buf = ed->bufs[ed->current];
     if (*mode == INSERT){
         handle_insert(buf, mode, ch);
     } else if (*mode == REPLACE){
@@ -158,6 +172,9 @@ void handle_key(Editor* ed, Buffer* buf, Mode* mode, int ch){
     } else {
         handle_normal(buf, mode, ch);
     }
+
+    if (ed->quit) return;
+    buf = ed->bufs[ed->current];
 
     if (*mode == NORMAL){
         if (buf->cursor > 0 && (get_char(buf->gb, buf->cursor) == '\n' ||
