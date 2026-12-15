@@ -2,18 +2,19 @@
 #include "file.h"
 #include "buffer.h"
 #include "editor.h"
-#include "terminal/terminal.h"
+#include "terminal/render.h"
 #include "gapbuffer.h"
 #include <string.h>
 #include <stdio.h>
 
 // To Do 
 // Multiple files [ ]
+// - Fix filename on opening file from cmd line
 // File tree [ ]
 
 int main(int argc, char** argv){
     if (argc < 2){
-        printf("Usage: ./main <filename>\n");
+        printf("Usage: jed <filename>\n");
         return 1;
     }      
     
@@ -23,7 +24,6 @@ int main(int argc, char** argv){
     
     add_buffer(ed, buf);
 
-    const char* extension = strrchr(buf->filename, '.');
     Mode mode = NORMAL;
 
     initscr(); raw(); noecho(); keypad(stdscr, TRUE); set_escdelay(25);
@@ -36,26 +36,22 @@ int main(int argc, char** argv){
         printf("Your terminal does not support color\n");
         exit(1);
     }
-
+    
     while(!ed->quit){
+        size_t i = ed->current;
         int rows, cols;
         getmaxyx(stdscr, rows, cols);
-        scroll_to_cursor(ed->bufs[0], rows - 2);
+        scroll_to_cursor(ed->bufs[i], rows - 2);
         erase();
-        render_buffer_line(ed->bufs[0]);
-        render_line_numbers(ed->bufs[0]);
-        render_status_bar(ed->bufs[0], &mode); 
-        render_command_line(ed->bufs[0], &mode);
-        (extension != NULL && (strcmp(extension, ".c") == 0) || strcmp(extension, ".h") == 0) ? render_buffer_in_c(buf, &mode) : render_buffer(buf, &mode);
-        lex(ed->bufs[0]->gb, ed->bufs[0]->tokens);
+        render(ed, ed->bufs[i], &mode);
         int ch = getch();
         Mode prev = mode;
-        handle_key(ed->bufs[0], &mode, ch);
+        handle_key(ed, ed->bufs[i], &mode, ch);
         if (mode != prev) set_cursor_shape(mode);
         refresh();
     }
     
-    free_buffer(buf);
+    free_editor(ed);
     endwin();
     return 0;
 }

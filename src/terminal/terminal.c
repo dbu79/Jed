@@ -158,7 +158,6 @@ void handle_visual(Buffer* buf, Mode* mode, int ch){
 }
 
 void handle_key(Editor* ed, Buffer* buf, Mode* mode, int ch){
-    size_t multiplier = 0; 
     if (ed->quit) return;
     buf = ed->bufs[ed->current];
     if (*mode == INSERT){

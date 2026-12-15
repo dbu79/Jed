@@ -197,11 +197,11 @@ void render(Editor* ed, Buffer* buf, Mode* mode){
     render_buffer_line(ed);
     render_line_numbers(buf);
     render_status_bar(buf, mode); 
-    render_command_line(buf, mode);
     if (extension && (strcmp(extension, ".c") == 0 || strcmp(extension, ".h") == 0)) {
         lex(buf->gb, buf->tokens);
         render_buffer_in_c(buf, mode);
     } else {
         render_buffer(buf, mode);
     } 
+    render_command_line(buf, mode);
 }

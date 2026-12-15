@@ -54,7 +54,6 @@ Buffer* open_buffer(const char* filename){
     buf->gb = gb;
     buf->filename = filename;
     buf->tokens = calloc(1, sizeof(TokenArray));
-    lex(buf->gb, buf->tokens);
 
     if (!load_file(gb, filename)){
         free_gapbuffer(gb);
