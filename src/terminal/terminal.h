@@ -8,7 +8,7 @@ typedef enum { NORMAL, INSERT, REPLACE, VISUAL, COMMAND } Mode;
 
 void get_screen_position(Buffer* buf, int* y, int* x);
 void handle_insert(Buffer* buf, Mode* mode, int ch);
-void handle_normal(Buffer* buf, Mode* mode, int ch);
+void handle_normal(Editor* ed, Buffer* buf, Mode* mode, int ch);
 void handle_replace(Buffer* buf, Mode* mode, int ch);
 void handle_command(Editor* ed, Buffer* buf, Mode* mode, int ch);
 void execute_command(Editor* ed, const char* line);

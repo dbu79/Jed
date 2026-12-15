@@ -195,6 +195,7 @@ void get_screen_position(Buffer* buf, int* y, int* x){
 void render(Editor* ed, Buffer* buf, Mode* mode){
     const char* extension = strrchr(buf->filename, '.');
     render_buffer_line(ed);
+    mvprintw(10, 50, "%lu", ed->current);
     render_line_numbers(buf);
     render_status_bar(buf, mode); 
     if (extension && (strcmp(extension, ".c") == 0 || strcmp(extension, ".h") == 0)) {

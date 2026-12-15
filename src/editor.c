@@ -28,3 +28,11 @@ void free_editor(Editor* ed){
     free(ed->bufs);
     free(ed);
 }
+
+void switch_buffer_right(Editor* ed){
+    if (ed->current < ed->count) ed->current++;
+}
+
+void switch_buffer_left(Editor* ed){
+    if (ed->current > 0) ed->current--;
+}

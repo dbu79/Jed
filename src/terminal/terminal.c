@@ -29,7 +29,7 @@ void handle_insert(Buffer* buf, Mode* mode, int ch){
     else if (ch >= 32 && ch < 127) insert_char_buffer(buf, (char)ch);
 }
 
-void handle_normal(Buffer* buf, Mode* mode, int ch){
+void handle_normal(Editor* ed, Buffer* buf, Mode* mode, int ch){
     if (isdigit(ch)){
         buf->multiplier = (buf->multiplier * 10) + (ch - '0');
         return;
@@ -67,6 +67,8 @@ void handle_normal(Buffer* buf, Mode* mode, int ch){
         case 'L': move_to_end_curr_word(buf); break;
         case 's': move_to_start_curr_word(buf); break;
         case 'S': move_to_end_prev_word(buf); break;
+        case 'G': switch_buffer_left(ed); break;
+        case 'H': switch_buffer_right(ed); break;
         case 'c': buf->pending_key = ch; return;
         case ':': { *mode = COMMAND; buf->cmd[1] = 0; return; }
     }
@@ -169,7 +171,7 @@ void handle_key(Editor* ed, Buffer* buf, Mode* mode, int ch){
     } else if (*mode == VISUAL){
         handle_visual(buf, mode, ch);
     } else {
-        handle_normal(buf, mode, ch);
+        handle_normal(ed, buf, mode, ch);
     }
 
     if (ed->quit) return;

@@ -52,7 +52,7 @@ Buffer* open_buffer(const char* filename){
 
     Buffer* buf =  calloc(1, sizeof(Buffer));
     buf->gb = gb;
-    buf->filename = filename;
+    buf->filename = strdup(filename);
     buf->tokens = calloc(1, sizeof(TokenArray));
 
     if (!load_file(gb, filename)){
