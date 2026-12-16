@@ -125,17 +125,16 @@ void render_status_bar(Buffer* buf, Mode* mode){
 
     int cy, cx;
     get_screen_position(buf, &cy, &cx);
-    mvprintw(rows - 2, 16, "[ %d : %d ]", cx, cy);
+    mvprintw(rows - 2, 16, "[ %d : %d ]", cx + 1, cy + 1);
 
     if (buf->edited) mvprintw(rows - 2, 26, "[+]");
 
-    int len = strlen(buf->filename);
-    mvprintw(rows - 2, cols - len - 1, "%s", buf->filename);
+    // int len = strlen(buf->filename);
+    // mvprintw(rows - 2, cols - len - 1, "%s", buf->filename);
 }
 
 void render_line_numbers(Buffer* buf){
-    int rows, cols;
-    getmaxyx(stdscr, rows, cols);
+    int rows = getmaxy(stdscr);
     int max_rows = rows - 2;
 
     int count = 1;
@@ -163,17 +162,36 @@ void render_line_numbers(Buffer* buf){
 
 void render_command_line(Buffer* buf, Mode* mode){
     if (*mode != COMMAND) return;
-    int rows, cols;
-    getmaxyx(stdscr, rows, cols);
+    int rows = getmaxy(stdscr);
     mvaddch(rows - 1, 1, ':');
     if (buf->cmd_len > 0) addstr(buf->cmd);
 }
 
-void render_buffer_line(Editor* ed){
-    for (size_t i = 0; i < ed->count; i++){
-        attron(COLOR_PAIR(7));
-        mvprintw(0, i * 10, "  %s  ", ed->bufs[i]->filename);
-        attroff(COLOR_PAIR(7));
+void render_buffer_line(Editor* ed) {
+    int cols = getmaxx(stdscr);
+
+    move(0, 0);
+    for (int i = 0; i < cols; i++) addch(' ');
+
+    int x = 0;
+    for (size_t i = 0; i < ed->count && x < cols; i++) {
+        const char* name = ed->bufs[i]->filename ? ed->bufs[i]->filename : "[No Name]";
+        char label[128];
+        int len = snprintf(label, sizeof label, " %s ", name);
+        if (len >= (int)sizeof label) len = sizeof label - 1;
+
+        bool is_cur = (i == (size_t)ed->current);
+        if (is_cur){
+            attron(A_BOLD); 
+            attron(COLOR_PAIR(7));
+        }
+        mvaddnstr(0, x, label, cols - x);
+        if (is_cur){
+            attroff(A_BOLD); 
+            attroff(COLOR_PAIR(7));
+        }
+
+        x += len + 1;
     }
 }
 
@@ -195,7 +213,6 @@ void get_screen_position(Buffer* buf, int* y, int* x){
 void render(Editor* ed, Buffer* buf, Mode* mode){
     const char* extension = strrchr(buf->filename, '.');
     render_buffer_line(ed);
-    mvprintw(10, 50, "%lu", ed->current);
     render_line_numbers(buf);
     render_status_bar(buf, mode); 
     if (extension && (strcmp(extension, ".c") == 0 || strcmp(extension, ".h") == 0)) {
