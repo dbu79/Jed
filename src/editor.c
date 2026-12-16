@@ -30,7 +30,7 @@ void free_editor(Editor* ed){
 }
 
 void switch_buffer_right(Editor* ed){
-    if (ed->current < ed->count) ed->current++;
+    if (ed->current < ed->count - 1) ed->current++;
 }
 
 void switch_buffer_left(Editor* ed){
