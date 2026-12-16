@@ -175,7 +175,8 @@ void render_buffer_line(Editor* ed) {
 
     int x = 0;
     for (size_t i = 0; i < ed->count && x < cols; i++) {
-        const char* name = ed->bufs[i]->filename ? ed->bufs[i]->filename : "[No Name]";
+        const char* fn = ed->bufs[i]->filename;
+        const char* name = (fn && *fn) ? fn : "[No Name]";
         char label[128];
         int len = snprintf(label, sizeof label, " %s ", name);
         if (len >= (int)sizeof label) len = sizeof label - 1;
