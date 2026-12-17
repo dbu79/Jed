@@ -8,8 +8,6 @@
 #include <stdio.h>
 
 // To Do 
-// Multiple files [ ]
-// - Fix filename on opening file from cmd line
 // File tree [ ]
 
 int main(int argc, char** argv){
@@ -39,8 +37,7 @@ int main(int argc, char** argv){
     
     while(!ed->quit){
         size_t i = ed->current;
-        int rows, cols;
-        getmaxyx(stdscr, rows, cols);
+        int rows = getmaxy(stdscr);
         scroll_to_cursor(ed->bufs[i], rows - 2);
         erase();
         render(ed, ed->bufs[i], &mode);

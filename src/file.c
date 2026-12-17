@@ -45,6 +45,7 @@ int save_to_file(GapBuffer* gb, const char* filename){
 }
 
 Buffer* open_buffer(const char* filename){
+    if (strcmp(filename, "") == 0) return NULL;
     GapBuffer* gb = create_buffer(128);
     if (load_file(gb, filename) == 0){ 
         free_gapbuffer(gb);

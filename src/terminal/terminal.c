@@ -88,7 +88,7 @@ void handle_command(Editor* ed, Buffer* buf, Mode* mode, int ch){
         strcpy(line, buf->cmd);
         buf->cmd_len = 0;
         *mode = NORMAL;
-        execute_command(ed, line);   // pass the string, not buf
+        execute_command(ed, line);
         return;
     }
 
@@ -119,7 +119,9 @@ void execute_command(Editor* ed, const char* line){
     } else if (strcmp(line, "q") == 0){
         remove_buffer(ed, ed->current);
     } else if (strncmp(line, "e ", 2) == 0){
-        Buffer* nb = open_buffer(line + 2);
+        const char* path = line + 2;
+        while (*path == ' ') path++;
+        Buffer* nb = open_buffer(path);
         if (nb){
             add_buffer(ed, nb);
             ed->current = ed->count - 1;
