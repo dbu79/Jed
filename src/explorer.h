@@ -18,7 +18,7 @@ typedef struct {
     int top_row;
 } Explorer;
 
-int load_directories(Explorer* ex, const char* path);
+int load_directories(Explorer* ex);
 int is_directory(const char* path);
 
 void free_explorer(Explorer* ex);

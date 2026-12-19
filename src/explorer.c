@@ -1,5 +1,6 @@
 #include "explorer.h"
 #include <errno.h>
+#include <unistd.h>
 #include <string.h>
 
 static int add_entry(Explorer* ex, ExplorerEntry e){
@@ -15,8 +16,8 @@ static int add_entry(Explorer* ex, ExplorerEntry e){
     return 0;
 }
 
-int load_directories(Explorer* ex, const char* path){
-    DIR* dir = opendir(path);
+int load_directories(Explorer* ex){
+    DIR* dir = opendir(".");
 
     if (dir == NULL){
         return (errno == ENOENT) ? -1 : 0;
