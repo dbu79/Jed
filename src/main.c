@@ -2,13 +2,11 @@
 #include "file.h"
 #include "buffer.h"
 #include "editor.h"
+#include "explorer.h"
 #include "terminal/render.h"
 #include "gapbuffer.h"
 #include <string.h>
 #include <stdio.h>
-
-// To Do 
-// File tree [ ]
 
 int main(int argc, char** argv){
     if (argc < 2){
@@ -19,8 +17,11 @@ int main(int argc, char** argv){
     Buffer* buf = open_buffer(argv[1]);
 
     Editor* ed = calloc(1, sizeof(Editor));
-    
+
     add_buffer(ed, buf);
+    
+    Explorer* ex = calloc(1, sizeof(Explorer));
+    load_directories(ex);
 
     Mode mode = NORMAL;
 
@@ -40,10 +41,10 @@ int main(int argc, char** argv){
         int rows = getmaxy(stdscr);
         scroll_to_cursor(ed->bufs[i], rows - 2);
         erase();
-        render(ed, ed->bufs[i], &mode);
+        render(ed, ed->bufs[i], ex, &mode);
         int ch = getch();
         Mode prev = mode;
-        handle_key(ed, ed->bufs[i], &mode, ch);
+        handle_key(ed, ed->bufs[i], &mode, ch, ex);
         if (mode != prev) set_cursor_shape(mode);
         refresh();
     }

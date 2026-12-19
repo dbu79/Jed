@@ -221,6 +221,11 @@ void handle_key(Editor* ed, Buffer* buf, Mode* mode, int ch, Explorer* ex){
 }
 
 void set_cursor_shape(Mode mode){
-    printf("\033[%d q", mode == INSERT ? 6 : mode == REPLACE ? 4 : 2);
+    if (mode == EXPLORER) {
+        printf("\033[?25l");
+    } else {
+        int shape = (mode == INSERT) ? 6 : (mode == REPLACE) ? 4 : 2;
+        printf("\033[?25h\033[%d q", shape);
+    }
     fflush(stdout);
 }

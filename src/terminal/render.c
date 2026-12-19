@@ -18,7 +18,7 @@ static int offset(Buffer* buf){
 }
 
 static int offset_ex(Explorer* ex){
-    return digits(ex->count);
+    return digits(ex->count) + 3;
 }
 
 void render_buffer(Buffer* buf, Mode* mode){
@@ -138,19 +138,13 @@ void render_status_bar(Buffer* buf, Mode* mode){
     mvprintw(rows - 2, 16, "[ %d : %d ]", cx + 1, cy + 1);
 
     if (buf->edited) mvprintw(rows - 2, 26, "[+]");
-
-    // int len = strlen(buf->filename);
-    // mvprintw(rows - 2, cols - len - 1, "%s", buf->filename);
 }
 
 void render_line_numbers(Buffer* buf){
     int rows = getmaxy(stdscr);
     int max_rows = rows - 2;
 
-    int count = 1;
-    for (size_t i = 0; i < buf->gb->text_size; i++)
-        if (get_char(buf->gb, i) == '\n') count++;
-
+    int count = count_lines(buf->gb);
     int offset = digits(count) + 1;
     int cur_line = get_cursor_line(buf);
 
@@ -159,6 +153,29 @@ void render_line_numbers(Buffer* buf){
         if (line >= count) break;
 
         if (line == cur_line){
+            attron(A_BOLD);
+            mvprintw(r + 1, 0, "%*d ", offset, line + 1);
+            attroff(A_BOLD);
+        } else {
+            attron(A_DIM);
+            mvprintw(r + 1, 0, "%*d ", offset, abs(line - cur_line));
+            attroff(A_DIM);
+        }
+    }
+}
+
+void render_explorer_line_numbers(Explorer *ex) {
+    int rows = getmaxy(stdscr);
+    int max_rows = rows - 2;
+
+    int offset = digits(ex->count) + 1;
+    int cur_line = (int)ex->current;
+
+    for (int r = 0; r < max_rows; r++) {
+        int line = r + ex->top_row;
+        if (line >= (int)ex->count) break;
+
+        if (line == cur_line) {
             attron(A_BOLD);
             mvprintw(r + 1, 0, "%*d ", offset, line + 1);
             attroff(A_BOLD);
@@ -208,15 +225,30 @@ void render_buffer_line(Editor* ed) {
 
 
 void render_explorer(Explorer* ex){
-    // Todo
-    // fix line number rendering
-    // highlight selected
-    // handle top row
-    move(1, 0);
+    bkgd(COLOR_PAIR(1));
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);
     int off = offset_ex(ex);
+    int height = rows - 3;
+    if (height < 1) return;
+    
+    if (ex->current < (size_t)ex->top_row)
+        ex->top_row = ex->current;
+    else if (ex->current >= (size_t)ex->top_row + height)
+        ex->top_row = ex->current - height + 1;
 
-    for (size_t i = 0; i < ex->count; i++){
-        mvaddstr(i, off, ex->entries[i].name);
+    for (int i = 0; i < height; i++) {
+        size_t idx = ex->top_row + i;
+        if (idx >= ex->count) break;
+
+        const ExplorerEntry *e = &ex->entries[idx];
+        int y = 1 + i;
+        bool sel = (idx == ex->current);
+
+        if (sel) attron(COLOR_PAIR(4));
+        mvhline(y, off, ' ', cols - off);
+        mvprintw(y, off, "%.*s%s", cols - off - 1, e->name, e->is_dir ? "/" : "");
+        if (sel) attroff(COLOR_PAIR(4));
     }
 }
 
@@ -234,6 +266,7 @@ void render(Editor* ed, Buffer* buf, Explorer* ex, Mode* mode){
         } 
     } else {
         render_explorer(ex);
+        render_explorer_line_numbers(ex);
     }
     render_command_line(buf, mode);
 }

@@ -9,6 +9,7 @@ void render_buffer(Buffer* buf, Mode* mode);
 void render_buffer_in_c(Buffer* buf, Mode* mode);
 void render_status_bar(Buffer* buf, Mode* mode);
 void render_line_numbers(Buffer* buf);
+void render_explorer_line_numbers(Explorer* ex);
 void render_command_line(Buffer* buf, Mode* mode);
 void render_buffer_line(Buffer* buf);
 void render_explorer(Explorer* ex);
