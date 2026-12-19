@@ -3,12 +3,12 @@
 #include "editor.h"
 
 void add_buffer(Editor* ed, Buffer* buf){
-    if (ed->count == ed->size){
-        size_t new_size = ed->size ? ed->size * 2 : 4;
-        Buffer** temp = realloc(ed->bufs, new_size * sizeof(Buffer*));
+    if (ed->count == ed->capacity){
+        size_t new_cap = ed->capacity ? ed->capacity * 2 : 4;
+        Buffer** temp = realloc(ed->bufs, new_cap * sizeof(Buffer*));
         if (!temp) return;
         ed->bufs = temp;
-        ed->size = new_size;
+        ed->capacity = new_cap;
     }
     ed->bufs[ed->count++] = buf;
 }

@@ -5,7 +5,7 @@
 typedef struct {
     Buffer** bufs;
     size_t count; 
-    size_t size;
+    size_t capacity;
     size_t current; 
     bool quit; 
 } Editor;
