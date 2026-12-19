@@ -1,8 +1,8 @@
 #include <ncurses.h>
 #include <string.h>
 #include "../colors.h"
+#include "../explorer.h"
 #include "terminal.h"
-#define OFFSET 5
 
 static int digits(int n){
     int d = 1;
@@ -13,13 +13,22 @@ static int digits(int n){
     return d;
 }
 
+static int offset(Buffer* buf){
+    return digits(count_lines(buf->gb)) + 3;
+}
+
+static int offset_ex(Explorer* ex){
+    return digits(ex->count);
+}
+
 void render_buffer(Buffer* buf, Mode* mode){
     bkgd(COLOR_PAIR(1));
     move(1, 0);
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
-    int y = 1, x = OFFSET; // Draw position
-    int cy = 1, cx = OFFSET; // Cursor position
+    int off = offset(buf);
+    int y = 1, x = off; // Draw position
+    int cy = 1, cx = off; // Cursor position
 
     size_t start = 0, end = 0; 
     int visual = (*mode == VISUAL);
@@ -41,7 +50,7 @@ void render_buffer(Buffer* buf, Mode* mode){
         if (selected) attron(COLOR_PAIR(4));
         if (c == '\n'){
             y++;
-            x = OFFSET;
+            x = off;
             if (selected) attroff(COLOR_PAIR(4));
             if (y - buf->top_row >= rows - 2) break;
         } else if (x < cols){
@@ -61,8 +70,9 @@ void render_buffer_in_c(Buffer* buf, Mode* mode){
     move(1, 0);
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
-    int y = 1, x = OFFSET; // Draw position
-    int cy = 1, cx = OFFSET; // Cursor position
+    int off = offset(buf);
+    int y = 1, x = off; // Draw position
+    int cy = 1, cx = off; // Cursor position
 
     TokenArray* tk = buf->tokens;
     size_t t = 0;
@@ -88,7 +98,7 @@ void render_buffer_in_c(Buffer* buf, Mode* mode){
 
         if (c == '\n'){
             y++;
-            x = OFFSET;
+            x = off;
             if (y - buf->top_row >= rows - 2) break;
             continue;
         }
@@ -196,31 +206,34 @@ void render_buffer_line(Editor* ed) {
     }
 }
 
-void get_screen_position(Buffer* buf, int* y, int* x){
-    *y = 0;
-    *x = 0;
 
-    for (size_t i = 0; i < buf->cursor; i++){
-        char c = get_char(buf->gb, i);
-        if (c == '\n'){
-            (*y)++;
-            *x = 0;
-        } else {
-            (*x)++;
-        }
+void render_explorer(Explorer* ex){
+    // Todo
+    // fix line number rendering
+    // highlight selected
+    // handle top row
+    move(1, 0);
+    int off = offset_ex(ex);
+
+    for (size_t i = 0; i < ex->count; i++){
+        mvaddstr(i, off, ex->entries[i].name);
     }
 }
 
-void render(Editor* ed, Buffer* buf, Mode* mode){
+void render(Editor* ed, Buffer* buf, Explorer* ex, Mode* mode){
     const char* extension = strrchr(buf->filename, '.');
     render_buffer_line(ed);
     render_line_numbers(buf);
     render_status_bar(buf, mode); 
-    if (extension && (strcmp(extension, ".c") == 0 || strcmp(extension, ".h") == 0)) {
-        lex(buf->gb, buf->tokens);
-        render_buffer_in_c(buf, mode);
+    if (*mode != EXPLORER){
+        if (extension && (strcmp(extension, ".c") == 0 || strcmp(extension, ".h") == 0)) {
+            lex(buf->gb, buf->tokens);
+            render_buffer_in_c(buf, mode);
+        } else {
+            render_buffer(buf, mode);
+        } 
     } else {
-        render_buffer(buf, mode);
-    } 
+        render_explorer(ex);
+    }
     render_command_line(buf, mode);
 }

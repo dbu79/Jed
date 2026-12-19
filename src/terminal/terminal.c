@@ -7,6 +7,21 @@
 #include <string.h>
 #include <ctype.h>
 
+void get_screen_position(Buffer* buf, int* y, int* x){
+    *y = 0;
+    *x = 0;
+
+    for (size_t i = 0; i < buf->cursor; i++){
+        char c = get_char(buf->gb, i);
+        if (c == '\n'){
+            (*y)++;
+            *x = 0;
+        } else {
+            (*x)++;
+        }
+    }
+}
+
 void handle_insert(Buffer* buf, Mode* mode, int ch){
     if (ch == 27) *mode = NORMAL;
     else if (ch == '\t'){
@@ -71,6 +86,7 @@ void handle_normal(Editor* ed, Buffer* buf, Mode* mode, int ch){
         case 'H': switch_buffer_right(ed); break;
         case 'c': buf->pending_key = ch; return;
         case ':': { *mode = COMMAND; buf->cmd[1] = 0; return; }
+        case 'o': *mode = EXPLORER; break;
     }
     buf->multiplier = 0;
 }
@@ -161,7 +177,22 @@ void handle_visual(Buffer* buf, Mode* mode, int ch){
     
 }
 
-void handle_key(Editor* ed, Buffer* buf, Mode* mode, int ch){
+void handle_explorer(Buffer* buf, Mode* mode, int ch, Explorer* ex){
+    if (ch == 27){ 
+        *mode = NORMAL; 
+        free_explorer(ex);
+        return; 
+    }
+    switch(ch){
+        case 'd': move_left_ex(ex); break;
+        case 'j': move_up_ex(ex); break;
+        case 'f': move_down_ex(ex); break;
+        case 'k': move_right_ex(ex); break;
+    }
+
+}
+
+void handle_key(Editor* ed, Buffer* buf, Mode* mode, int ch, Explorer* ex){
     if (ed->quit) return;
     buf = ed->bufs[ed->current];
     if (*mode == INSERT){
@@ -172,6 +203,8 @@ void handle_key(Editor* ed, Buffer* buf, Mode* mode, int ch){
         handle_command(ed, buf, mode, ch);
     } else if (*mode == VISUAL){
         handle_visual(buf, mode, ch);
+    } else if (*mode == EXPLORER){
+        handle_explorer(buf, mode, ch, ex);
     } else {
         handle_normal(ed, buf, mode, ch);
     }
