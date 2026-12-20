@@ -177,10 +177,9 @@ void handle_visual(Buffer* buf, Mode* mode, int ch){
     
 }
 
-void handle_explorer(Buffer* buf, Mode* mode, int ch, Explorer* ex){
+void handle_explorer(Editor* ed, Explorer* ex, Mode* mode, int ch){
     if (ch == 27){ 
         *mode = NORMAL; 
-        free_explorer(ex);
         return; 
     }
     switch(ch){
@@ -188,6 +187,16 @@ void handle_explorer(Buffer* buf, Mode* mode, int ch, Explorer* ex){
         case 'j': move_up_ex(ex); break;
         case 'f': move_down_ex(ex); break;
         case 'k': move_right_ex(ex); break;
+        case '\r':
+        case '\n': {
+            // Opens in new buffer
+            if (!ex->entries[ex->current].is_dir){
+                Buffer* nb = open_buffer(ex->entries[ex->current].name);
+                add_buffer(ed, nb);
+                ed->current++;
+                *mode = NORMAL;
+            }
+            } break;
     }
 
 }
@@ -204,7 +213,7 @@ void handle_key(Editor* ed, Buffer* buf, Mode* mode, int ch, Explorer* ex){
     } else if (*mode == VISUAL){
         handle_visual(buf, mode, ch);
     } else if (*mode == EXPLORER){
-        handle_explorer(buf, mode, ch, ex);
+        handle_explorer(ed, ex, mode, ch);
     } else {
         handle_normal(ed, buf, mode, ch);
     }

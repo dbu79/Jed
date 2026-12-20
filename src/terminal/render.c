@@ -252,21 +252,22 @@ void render_explorer(Explorer* ex){
     }
 }
 
-void render(Editor* ed, Buffer* buf, Explorer* ex, Mode* mode){
-    const char* extension = strrchr(buf->filename, '.');
+void render(Editor *ed, Buffer *buf, Explorer *ex, Mode *mode) {
     render_buffer_line(ed);
-    render_line_numbers(buf);
-    render_status_bar(buf, mode); 
-    if (*mode != EXPLORER){
+    render_status_bar(buf, mode);
+
+    if (*mode != EXPLORER) {
+        const char *extension = buf->filename ? strrchr(buf->filename, '.') : NULL;
+        render_line_numbers(buf);
         if (extension && (strcmp(extension, ".c") == 0 || strcmp(extension, ".h") == 0)) {
             lex(buf->gb, buf->tokens);
             render_buffer_in_c(buf, mode);
         } else {
             render_buffer(buf, mode);
-        } 
+        }
     } else {
-        render_explorer(ex);
         render_explorer_line_numbers(ex);
+        render_explorer(ex);
     }
     render_command_line(buf, mode);
 }
