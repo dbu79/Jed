@@ -21,6 +21,22 @@ static int offset_ex(Explorer* ex){
     return digits(ex->count) + 3;
 }
 
+void get_screen_position(Buffer* buf, int* y, int* x){
+    *y = 0;
+    *x = 0;
+
+    for (size_t i = 0; i < buf->cursor; i++){
+        char c = get_char(buf->gb, i);
+        if (c == '\n'){
+            (*y)++;
+            *x = 0;
+        } else {
+            (*x)++;
+        }
+    }
+}
+
+
 void render_buffer(Buffer* buf, Mode* mode){
     bkgd(COLOR_PAIR(1));
     move(1, 0);
@@ -250,7 +266,6 @@ void render_explorer(Explorer* ex){
         mvprintw(y, off, "%.*s%s", cols - off - 1, e->name, e->is_dir ? "/" : "");
         if (sel) attroff(COLOR_PAIR(4));
     }
-    mvprintw(10, 100, "%s", ex->path);
 }
 
 void render(Editor *ed, Buffer *buf, Explorer *ex, Mode *mode) {

@@ -7,21 +7,6 @@
 #include <string.h>
 #include <ctype.h>
 
-void get_screen_position(Buffer* buf, int* y, int* x){
-    *y = 0;
-    *x = 0;
-
-    for (size_t i = 0; i < buf->cursor; i++){
-        char c = get_char(buf->gb, i);
-        if (c == '\n'){
-            (*y)++;
-            *x = 0;
-        } else {
-            (*x)++;
-        }
-    }
-}
-
 void handle_insert(Buffer* buf, Mode* mode, int ch){
     if (ch == 27) *mode = NORMAL;
     else if (ch == '\t'){
@@ -198,10 +183,10 @@ void handle_explorer(Editor* ed, Explorer* ex, Mode* mode, int ch){
         return; 
     }
     switch(ch){
-        case 'd': move_left_ex(ex); break;
+        // case 'd': move_left_ex(ex); break;
         case 'j': move_up_ex(ex); break;
         case 'f': move_down_ex(ex); break;
-        case 'k': move_right_ex(ex); break;
+        // case 'k': move_right_ex(ex); break;
         case '\r':
         case '\n': {
             // Opens in new buffer
@@ -210,6 +195,10 @@ void handle_explorer(Editor* ed, Explorer* ex, Mode* mode, int ch){
                 add_buffer(ed, nb);
                 ed->current++;
                 *mode = NORMAL;
+            } else {
+                char full[PATH_MAX];
+                snprintf(full, sizeof full, "%s/%s", ex->path, ex->entries[ex->current].name);
+                load_directories(ex, full);
             }
             } break;
     }
