@@ -21,7 +21,7 @@ int main(int argc, char** argv){
     add_buffer(ed, buf);
     
     Explorer* ex = calloc(1, sizeof(Explorer));
-    load_directories(ex);
+    load_directories(ex, ".");
 
     Mode mode = NORMAL;
 
@@ -50,6 +50,7 @@ int main(int argc, char** argv){
     }
     
     free_editor(ed);
+    free_explorer(ex);
     endwin();
     return 0;
 }

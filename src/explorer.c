@@ -16,13 +16,20 @@ static int add_entry(Explorer* ex, ExplorerEntry e){
     return 0;
 }
 
-int load_directories(Explorer* ex){
-    DIR* dir = opendir(".");
-
-    if (dir == NULL){
-        return (errno == ENOENT) ? -1 : 0;
-        } 
+int load_directories(Explorer* ex, const char* path){
+    DIR* dir = opendir(path);
+    if (!dir) return -1;
     
+    char* new_path = strdup(path);
+    if (!new_path){
+        closedir(dir);
+        return -1;
+    }
+
+    free_entries(ex);
+    free(ex->path);
+    ex->path = new_path;
+
     struct dirent* entry;
 
     while ((entry = readdir(dir)) != NULL){
@@ -44,8 +51,14 @@ int load_directories(Explorer* ex){
     return 0; 
 }
 
-void free_explorer(Explorer* ex){
+void free_entries(Explorer* ex){
     for (size_t i = 0; i < ex->count; i++) free(ex->entries[i].name);
+    ex->count = 0;
+    ex->current = 0;
+}
+
+void free_explorer(Explorer* ex){
+    free_entries(ex);
     free(ex->entries);
     free(ex);
 }

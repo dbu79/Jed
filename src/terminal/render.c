@@ -250,6 +250,7 @@ void render_explorer(Explorer* ex){
         mvprintw(y, off, "%.*s%s", cols - off - 1, e->name, e->is_dir ? "/" : "");
         if (sel) attroff(COLOR_PAIR(4));
     }
+    mvprintw(10, 100, "%s", ex->path);
 }
 
 void render(Editor *ed, Buffer *buf, Explorer *ex, Mode *mode) {

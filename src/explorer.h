@@ -18,9 +18,10 @@ typedef struct {
     int top_row;
 } Explorer;
 
-int load_directories(Explorer* ex);
+int load_directories(Explorer* ex, const char* path);
 int is_directory(const char* path);
 
+void free_entries(Explorer* ex);
 void free_explorer(Explorer* ex);
 
 // Explorer Motions

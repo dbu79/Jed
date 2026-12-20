@@ -86,7 +86,7 @@ void handle_normal(Editor* ed, Buffer* buf, Mode* mode, int ch){
         case 'H': switch_buffer_right(ed); break;
         case 'c': buf->pending_key = ch; return;
         case ':': { *mode = COMMAND; buf->cmd[1] = 0; return; }
-        case 'o': *mode = EXPLORER; break;
+        case 'e': *mode = EXPLORER; break;
     }
     buf->multiplier = 0;
 }
@@ -98,13 +98,13 @@ void handle_replace(Buffer* buf, Mode* mode, int ch){
     } else *mode = NORMAL;
 }
 
-void handle_command(Editor* ed, Buffer* buf, Mode* mode, int ch){
+void handle_command(Editor* ed, Explorer* ex, Buffer* buf, Mode* mode, int ch){
     if (ch == '\n' || ch == KEY_ENTER){
         char line[sizeof(buf->cmd)];
         strcpy(line, buf->cmd);
         buf->cmd_len = 0;
         *mode = NORMAL;
-        execute_command(ed, line);
+        execute_command(ed, ex, line, mode);
         return;
     }
 
@@ -127,11 +127,13 @@ void handle_command(Editor* ed, Buffer* buf, Mode* mode, int ch){
     }
 }
 
-void execute_command(Editor* ed, const char* line){
+void execute_command(Editor* ed, Explorer* ex, const char* line, Mode* mode){
     if (strcmp(line, "w") == 0){
         Buffer* cur = ed->bufs[ed->current];
-        if (cur->filename) save_to_file(cur->gb, cur->filename);
-        cur->edited = false;
+        if (cur->filename){
+            save_to_file(cur->gb, cur->filename);
+            cur->edited = false; 
+        }
     } else if (strcmp(line, "q") == 0){
         remove_buffer(ed, ed->current);
     } else if (strncmp(line, "e ", 2) == 0){
@@ -142,6 +144,18 @@ void execute_command(Editor* ed, const char* line){
             add_buffer(ed, nb);
             ed->current = ed->count - 1;
         }
+    } else if (strncmp(line, "exp ", 4) == 0){
+        const char* path = line + 4;
+        while (*path == ' ') path++;
+        char* new_path = strdup(path);
+        if (new_path){
+            free(ex->path);
+            ex->path = new_path;
+            load_directories(ex, ex->path);
+            *mode = EXPLORER;
+        }
+    } else {
+        *mode = EXPLORER;      
     }
 }
 
@@ -179,6 +193,7 @@ void handle_visual(Buffer* buf, Mode* mode, int ch){
 
 void handle_explorer(Editor* ed, Explorer* ex, Mode* mode, int ch){
     if (ch == 27){ 
+        load_directories(ex, ".");
         *mode = NORMAL; 
         return; 
     }
@@ -198,7 +213,6 @@ void handle_explorer(Editor* ed, Explorer* ex, Mode* mode, int ch){
             }
             } break;
     }
-
 }
 
 void handle_key(Editor* ed, Buffer* buf, Mode* mode, int ch, Explorer* ex){
@@ -209,7 +223,7 @@ void handle_key(Editor* ed, Buffer* buf, Mode* mode, int ch, Explorer* ex){
     } else if (*mode == REPLACE){
         handle_replace(buf, mode, ch);
     } else if (*mode == COMMAND){
-        handle_command(ed, buf, mode, ch);
+        handle_command(ed, ex, buf, mode, ch);
     } else if (*mode == VISUAL){
         handle_visual(buf, mode, ch);
     } else if (*mode == EXPLORER){
