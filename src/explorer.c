@@ -1,5 +1,4 @@
 #include "explorer.h"
-#include <errno.h>
 #include <unistd.h>
 #include <string.h>
 
@@ -63,12 +62,6 @@ void free_explorer(Explorer* ex){
     free(ex);
 }
 
-void move_left_ex(Explorer* ex){
-    // Move up a dir level
-}
-void move_right_ex(Explorer* ex){
-    // Move down a dir level
-}
 void move_up_ex(Explorer* ex){
     if (ex->current > 0){
         ex->current--;

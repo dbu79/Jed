@@ -5,6 +5,7 @@ Jed is a vim-inspired modal text editor written in C.
 - Uses a gap buffer for O(1) insertion and deletion.
 - Syntax highlighting for C files (Koda colorscheme)
 - Buffer line for multiple file editing
+- File explorer
 
 ## Motions
 | Key | Action |
@@ -22,10 +23,12 @@ Jed is a vim-inspired modal text editor written in C.
 | `cl` | delete line | 
 | `cw` | delete word | 
 | `cc` | delete char | 
+| `G/H` | Switch to left/right buffer |
 | `:` | command line |
 | `:w` | write to file |
 | `:q` | quit file |
 | `:e` | open file |
+| `:exp /path` | open dir | 
 
 ### Usage 
 ```
@@ -34,3 +37,5 @@ make
 make install
 jed filename
 ```
+
+Made on/for linux. 

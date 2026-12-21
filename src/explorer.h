@@ -25,8 +25,6 @@ void free_entries(Explorer* ex);
 void free_explorer(Explorer* ex);
 
 // Explorer Motions
-void move_left_ex(Explorer* ex);
-void move_right_ex(Explorer* ex);
 void move_up_ex(Explorer* ex);
 void move_down_ex(Explorer* ex);
 #endif // !EXPLORER_H

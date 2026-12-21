@@ -183,10 +183,8 @@ void handle_explorer(Editor* ed, Explorer* ex, Mode* mode, int ch){
         return; 
     }
     switch(ch){
-        // case 'd': move_left_ex(ex); break;
         case 'j': move_up_ex(ex); break;
         case 'f': move_down_ex(ex); break;
-        // case 'k': move_right_ex(ex); break;
         case '\r':
         case '\n': {
             // Opens in new buffer
