@@ -6,6 +6,7 @@
 #include "../editor.h"
 #include <string.h>
 #include <ctype.h>
+#include <limits.h>
 
 void handle_insert(Buffer* buf, Mode* mode, int ch){
     if (ch == 27) *mode = NORMAL;
