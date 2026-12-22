@@ -15,8 +15,8 @@ void handle_insert(Buffer* buf, Mode* mode, int ch){
             insert_char_buffer(buf, '\t');
         }
     } 
-    else if (ch == KEY_BACKSPACE) backspace(buf);
-    else if (ch == 127) delete_(buf);
+    else if (ch == KEY_BACKSPACE || ch == 127) backspace(buf);
+    else if (ch == KEY_DC) delete_(buf);
     else if (ch == KEY_ENTER || ch == '\n'){
         if (get_char(buf->gb, buf->cursor + 1) == '\t'){
             insert_char_buffer(buf, '\n');
